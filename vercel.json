@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "buildCommand": "python -m app.lookups.blocklists",
+  "functions": {
+    "app/main.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{tests/**,ml/**,extension/**,samples/**,tools/**,data/raw/**,data/work/**}"
+    }
+  },
+  "schedules": {
+    "daily-refresh": { "schedule": "30 20 * * *", "path": "/tasks/daily", "requestMethod": "GET" }
+  },
+  "headers": [
+    { "source": "/static/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }] }
+  ]
+}

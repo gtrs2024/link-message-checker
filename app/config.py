@@ -8,6 +8,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,9 +24,14 @@ class Settings(BaseSettings):
     public_url: str = "http://localhost:8000"
     contact: str = ""                         # shown on the Privacy page, e.g. an email address
     # How to find the visitor's own address behind the host's proxies. A header is
-    # only believed if the host always overwrites it (Render: "cf-connecting-ip").
+    # only believed if the host always overwrites it, as Vercel does with its own.
     client_ip_header: str = ""
     trusted_proxies: int = 0                  # or: how many proxies add to X-Forwarded-For
+
+    # Vercel sets the first two by itself. The secret lets it, and nobody else, start the daily job.
+    vercel: str = ""
+    vercel_project_production_url: str = ""
+    cron_secret: str = ""
 
     # Outside lookups. Each one is off, or uses no key, until you set it up.
     rdap_enabled: bool = True
@@ -53,6 +59,15 @@ class Settings(BaseSettings):
     max_links_per_email: int = 10
     report_minutes: int = 60
     report_keep_days: int = 90                # wrong-result reports
+
+    @model_validator(mode="after")
+    def fill_in_for_vercel(self):
+        if self.vercel:
+            self.environment = "production"
+            self.client_ip_header = self.client_ip_header or "x-vercel-forwarded-for"
+            if self.vercel_project_production_url and not self.public_url.startswith("https://"):
+                self.public_url = "https://" + self.vercel_project_production_url
+        return self
 
     @property
     def production(self) -> bool:
@@ -84,6 +99,11 @@ class Settings(BaseSettings):
                 raise RuntimeError("Set SECRET_KEY to a random value of 32+ characters in production.")
             if not self.public_url.startswith("https://"):
                 raise RuntimeError("PUBLIC_URL must start with https:// in production.")
+        if self.vercel:                       # its disk is wiped all the time, so SQLite would lose everything
+            if self.database_url.startswith("sqlite"):
+                raise RuntimeError("Set DATABASE_URL to a PostgreSQL address on Vercel.")
+            if len(self.cron_secret) < 16:
+                raise RuntimeError("Set CRON_SECRET to a random value of 16+ characters on Vercel.")
 
 
 @lru_cache

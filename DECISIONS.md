@@ -24,11 +24,11 @@ The main choices in this project, and the reason for each.
 | Decision | Why |
 |---|---|
 | Google sign-in through Authlib | The site never sees a password. The usual FastAPI login library is in maintenance mode |
-| The live site runs the models without scikit-learn | With it, the daily blocklist refresh reached about 500 MB, too close to Render's 512 MB. Now it peaks at 284 MB on the development Mac, and the answers match on all 219,811 links and 13,347 emails. It also means no pickle files, which can run code when loaded |
-| Render's normal Python service, no Dockerfile | Fewer parts to maintain. The set-up was tested from a clean install |
-| Neon for PostgreSQL | Render's free database is deleted after 30 days |
+| The live site runs the models without scikit-learn | With it, the daily blocklist refresh used about 500 MB of memory. Now it peaks at 284 MB on the development Mac, and the answers match on all 219,811 links and 13,347 emails. It also means no pickle files, which can run code when loaded |
+| Vercel for the website | Its free plan has no long wake-up wait, and 2 GB of memory. It runs the site only while someone uses it, so the blocklists are refreshed by a daily job and kept in the database |
+| Neon for PostgreSQL | It has a free plan without an end date, and can be created from inside Vercel |
 | Limits are counted in the database | They stay correct after a restart, or with two servers |
-| The visitor's address comes from `CF-Connecting-IP` on Render | Visitors can add fake entries to `X-Forwarded-For`, and the last entry may be a shared proxy. Render doesn't document this header, so the README has a check for it |
+| The visitor's address comes from `x-vercel-forwarded-for` | Vercel sets this header itself, so a visitor can't fake it to get around the scan limit |
 | Native `fetch` and server-made HTML, no JavaScript framework | Less code, and the site still works with JavaScript off |
 
 ## Detection

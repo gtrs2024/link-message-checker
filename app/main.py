@@ -11,31 +11,20 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import delete
 from starlette.exceptions import HTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-import datetime as dt
-
 from .checks import email_check, url_check
 from .config import get_settings
-from .db import create_tables, session
+from .db import create_tables
 from .lookups import blocklists
-from .models import GmailToken, LookupCache, RateCounter, WrongResult, now
-from .routes import account, admin, api, gmail, pages
+from .routes import account, admin, api, gmail, pages, tasks
+from .routes.tasks import clean_up
 from .security import SecurityMiddleware
 from .web import Problem, page, translator
 
 log = logging.getLogger("checker")
 settings = get_settings()
-
-
-def clean_up() -> None:
-    """Delete what has passed its time limit."""
-    with session() as db:
-        for table in (LookupCache, RateCounter, GmailToken):
-            db.execute(delete(table).where(table.expires < now()))
-        db.execute(delete(WrongResult).where(WrongResult.created < now() - dt.timedelta(days=settings.report_keep_days)))
 
 
 def clean_up_every_hour(stop: threading.Event) -> None:
@@ -54,9 +43,10 @@ async def lifespan(_app: FastAPI):
     url_check.load_model()
     email_check.load_model()
     url_check.popular_domains()
-    blocklists.refresh_if_old()
+    blocklists.refresh_if_old(starting=True)
     stop = threading.Event()
-    threading.Thread(target=clean_up_every_hour, args=(stop,), daemon=True).start()
+    if not settings.vercel:                  # there, the daily job cleans up
+        threading.Thread(target=clean_up_every_hour, args=(stop,), daemon=True).start()
     yield
     stop.set()
 
@@ -119,7 +109,7 @@ def on_http_error(request: Request, exc: HTTPException):
 
 
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
-for module in (pages, account, gmail, admin):
+for module in (pages, account, gmail, admin, tasks):
     app.include_router(module.router, include_in_schema=False)
 app.include_router(api.router)
 

@@ -57,13 +57,14 @@ Set these as environment variables, or copy `.env.example` to `.env`. All are op
 | `ENVIRONMENT` | `production` on the live site. Turns on secure cookies and stricter checks |
 | `SECRET_KEY` | Signs cookies and reports. 32 or more random characters. The live site won't start without it |
 | `DATABASE_URL` | PostgreSQL address. Empty means a local SQLite file |
-| `PUBLIC_URL` | The site's address, for example `https://my-checker.onrender.com` |
+| `PUBLIC_URL` | The site's address, for example `https://my-checker.vercel.app`. Vercel fills it in |
 | `CONTACT` | Contact address shown on the Privacy page |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on sign-in |
 | `ADMIN_EMAILS` | Who may open `/admin` |
 | `SAFE_BROWSING_KEY` | Turns on Google Safe Browsing |
 | `PHISHTANK_ENABLED`, `RDAP_ENABLED` | `false` switches that lookup off |
-| `CLIENT_IP_HEADER` | The header where the host puts the visitor's address. `cf-connecting-ip` on Render |
+| `CLIENT_IP_HEADER` | The header where the host puts the visitor's address. Vercel's is filled in |
+| `CRON_SECRET` | Lets Vercel start the daily job. 16 or more random characters. Needed on Vercel only |
 | `GMAIL_ENABLED` | Leave `false` until Google approves the app |
 | `SCANS_PER_MINUTE`, `SCANS_PER_DAY` | Limits for each connection (30 and 1000) |
 | `API_PER_MINUTE`, `API_PER_DAY` | Limits for each API user (30 and 500) |
@@ -104,7 +105,7 @@ Always run all three together. Then compare the new `metrics.json` with the old 
 
 | What | How |
 |---|---|
-| Blocklists | The running site refreshes them once a day. By hand: `python -m app.lookups.blocklists`. A list older than 14 days counts as "couldn't check" |
+| Blocklists | Refreshed once a day, by a scheduled job on Vercel or by the running site elsewhere. By hand: `python -m app.lookups.blocklists`. A list older than 14 days counts as "couldn't check" |
 | Brands | Edit `data/brands.yaml`. Put a domain under `official` only after opening it from an official source |
 | Warning phrases | Edit `data/phrases.yaml`, then run `ml.tune`, `ml.evaluate` and the tests |
 | Domain registries | `python -m ml.download --again rdap` rewrites `data/rdap_servers.json` |
@@ -114,12 +115,18 @@ Wrong-result reports never change the model by themselves, because anyone can se
 
 ## Put it online
 
-The site runs on free plans at [Render](https://render.com) and [Neon](https://neon.com).
+The site runs on the free plans of [Vercel](https://vercel.com) (the website) and [Neon](https://neon.com) (the PostgreSQL database). `vercel.json` holds the settings.
 
-1. Create a free PostgreSQL project at Neon, in Singapore if offered, and copy its connection string.
-2. On Render, choose **New > Blueprint** and pick this repository. `render.yaml` holds the settings.
-3. Fill in `DATABASE_URL`, `PUBLIC_URL` and `CONTACT`. The other values can stay empty.
-4. Open the site, check a link and a message, and download a report.
+1. Make the two secrets. This prints both lines, ready to paste:
+   ```bash
+   python3 -c "import secrets; print('SECRET_KEY=' + secrets.token_urlsafe(48)); print('CRON_SECRET=' + secrets.token_urlsafe(24))"
+   ```
+2. On Vercel, choose **Add New > Project** and import this repository. Under **Environment Variables**, paste the two lines and add `CONTACT`. Then press **Deploy**. This first build stops with "Set DATABASE_URL", because there is no database yet.
+3. In the project, open **Storage**, create a **Neon** database in Singapore on the free plan, and connect it to the project. This adds `DATABASE_URL`.
+4. Open **Deployments** and redeploy the last one.
+5. Open the site, check a link and a message, and download a report.
+
+Every push to `main` then updates the live site. Vercel runs the site only while someone uses it, so a daily job at `/tasks/daily` refreshes the blocklists and deletes what has expired.
 
 **Switched off until they have a key**
 
@@ -141,7 +148,7 @@ After turning on sign-in, open `/admin` and compare "Your address as this site s
 - Hindi email accuracy isn't measured, because no genuine data was found. On 22 Hindi scam text messages, the word rules caught none. In Indian English, they caught 10 of 24.
 - The email examples are old. Mail from a kind of sender the model hasn't seen may be flagged by mistake more often (8.0% in testing, against 1.3% normally).
 - It knows 78 brands. 14 of them have no confirmed main domain yet: see `data/brands.yaml`.
-- On Render's free plan the site sleeps after 15 idle minutes, and the next visitor waits about a minute.
+- The free plans have limits. If Vercel's or Neon's monthly allowance runs out, the site can stop until the next period.
 - PhishTank allows only a few downloads a day without a key. When its list is missing, results say that it couldn't be checked.
 
 ## Chrome extension

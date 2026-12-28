@@ -12,6 +12,7 @@ import gzip
 import hashlib
 import io
 import json
+import tempfile
 import threading
 from functools import lru_cache
 from pathlib import Path
@@ -27,6 +28,7 @@ from . import cache
 from .http import call
 
 FOLDER = Path(__file__).resolve().parents[2] / "data" / "blocklist"
+SPARE = Path(tempfile.gettempdir()) / "checker-blocklist"      # for hosts where the site can't write to its own folder
 MAX_AGE = dt.timedelta(days=14)          # an older list is "couldn't check", not "clear"
 REFRESH = dt.timedelta(hours=24)
 RETRY = {"phishing_database": 1800, "phishtank": 6 * 3600}      # seconds between download attempts
@@ -76,15 +78,32 @@ def _too_broad(p: ParsedURL) -> bool:
     return is_popular(p) or is_shortener(p) or is_official(p)
 
 
+def _writable() -> Path:
+    for folder in (FOLDER, SPARE):
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / ".try").touch()
+            return folder
+        except OSError:
+            continue
+    raise OSError("no folder to write to")
+
+
+def _newest(name: str) -> Path | None:
+    """The folder with the newer copy of a list."""
+    found = [f for f in (FOLDER, SPARE) if (f / f"{name}.npz").exists() and (f / f"{name}.json").exists()]
+    return max(found, key=lambda f: json.loads((f / f"{name}.json").read_text())["updated"], default=None)
+
+
 def build(name: str, links: list[str], domains: list[str]) -> dict:
-    FOLDER.mkdir(parents=True, exist_ok=True)
+    folder = _writable()
     data = {"links": _hashes(links), "domains": _host_hashes(domains)}
-    part = FOLDER / f"{name}.part.npz"
+    part = folder / f"{name}.part.npz"
     np.savez_compressed(part, **data)
-    part.replace(FOLDER / f"{name}.npz")
+    part.replace(folder / f"{name}.npz")
     info = {"updated": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
             "links": int(len(data["links"])), "domains": int(len(data["domains"]))}
-    (FOLDER / f"{name}.json").write_text(json.dumps(info))
+    (folder / f"{name}.json").write_text(json.dumps(info))
     _load.cache_clear()
     return info
 
@@ -92,7 +111,7 @@ def build(name: str, links: list[str], domains: list[str]) -> dict:
 def _keep_copy(name: str) -> None:
     updated = _load(name)["updated"].replace(tzinfo=None)
     with session() as db:
-        db.merge(SavedList(name=name, updated=updated, data=(FOLDER / f"{name}.npz").read_bytes()))
+        db.merge(SavedList(name=name, updated=updated, data=(_newest(name) / f"{name}.npz").read_bytes()))
 
 
 def _use_copy(name: str) -> None:
@@ -103,14 +122,14 @@ def _use_copy(name: str) -> None:
         if updated is None or (here and here["updated"].replace(tzinfo=None) >= updated):
             return
         data = db.get(SavedList, name).data
-    FOLDER.mkdir(parents=True, exist_ok=True)
-    part = FOLDER / f"{name}.part.npz"
+    folder = _writable()
+    part = folder / f"{name}.part.npz"
     part.write_bytes(data)
     with np.load(part) as z:
         info = {"updated": updated.replace(tzinfo=dt.UTC).isoformat(timespec="seconds"),
                 "links": len(z["links"]), "domains": len(z["domains"])}
-    part.replace(FOLDER / f"{name}.npz")
-    (FOLDER / f"{name}.json").write_text(json.dumps(info))
+    part.replace(folder / f"{name}.npz")
+    (folder / f"{name}.json").write_text(json.dumps(info))
     _load.cache_clear()
 
 
@@ -144,12 +163,12 @@ def update(name: str) -> dict:
 
 @lru_cache(maxsize=4)
 def _load(name: str) -> dict | None:
-    path = FOLDER / f"{name}.npz"
-    if not path.exists():
+    folder = _newest(name)
+    if folder is None:
         return None
-    with np.load(path) as z:
+    with np.load(folder / f"{name}.npz") as z:
         data = {k: z[k] for k in z.files}
-    info = json.loads((FOLDER / f"{name}.json").read_text())
+    info = json.loads((folder / f"{name}.json").read_text())
     return data | {"updated": dt.datetime.fromisoformat(info["updated"]), "info": info}
 
 
@@ -190,8 +209,12 @@ def _old(name: str) -> bool:
     return data is None or dt.datetime.now(dt.UTC) - data["updated"] > REFRESH
 
 
-def refresh_if_old() -> None:
-    """Called when the app starts and now and then after scans. Runs in the background."""
+def refresh_if_old(starting: bool = False) -> None:
+    """Called when the app starts and now and then after scans. Runs in the background.
+    On Vercel nothing runs between visits, so a daily job downloads the lists
+    (app/routes/tasks.py) and this only picks up its copy from the database."""
+    on_vercel = bool(get_settings().vercel)
+
     def work():
         if not _refreshing.acquire(blocking=False):
             return
@@ -200,7 +223,7 @@ def refresh_if_old() -> None:
                 if not _old(name):
                     continue
                 _use_copy(name)
-                if _old(name):
+                if _old(name) and not on_vercel:
                     if cache.get(f"listtry:{name}") is None:
                         cache.put(f"listtry:{name}", 1, RETRY[name])
                         try:
@@ -209,7 +232,10 @@ def refresh_if_old() -> None:
                             pass                                     # recorded in lookup health
         finally:
             _refreshing.release()
-    threading.Thread(target=work, daemon=True).start()
+    if starting and on_vercel and _load("phishing_database") is None:
+        work()                               # a first visitor shouldn't get "couldn't check"
+    else:
+        threading.Thread(target=work, daemon=True).start()
 
 
 if __name__ == "__main__":

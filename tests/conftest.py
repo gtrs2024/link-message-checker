@@ -12,7 +12,8 @@ FOLDER = Path(tempfile.mkdtemp(prefix="checker-tests-"))
 os.environ.update(
     ENVIRONMENT="development", SECRET_KEY="test-secret-key-that-is-long-enough-123", PUBLIC_URL="http://testserver",
     DATABASE_URL=os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{FOLDER / 'test.db'}", SAFE_BROWSING_KEY="", PHISHTANK_ENABLED="false", RDAP_ENABLED="true",
-    GOOGLE_CLIENT_ID="", GOOGLE_CLIENT_SECRET="", ADMIN_EMAILS="", GMAIL_ENABLED="false", TRUSTED_PROXIES="0", CLIENT_IP_HEADER="")
+    GOOGLE_CLIENT_ID="", GOOGLE_CLIENT_SECRET="", ADMIN_EMAILS="", GMAIL_ENABLED="false", TRUSTED_PROXIES="0", CLIENT_IP_HEADER="",
+    VERCEL="", VERCEL_PROJECT_PRODUCTION_URL="", CRON_SECRET="")
 
 import httpx  # noqa: E402
 import pytest  # noqa: E402
@@ -68,13 +69,14 @@ def network(monkeypatch):
 def clean(monkeypatch):
     """Empty tables and default settings for every test. Lists come from the test, not the web."""
     monkeypatch.setattr(blocklists, "FOLDER", FOLDER / "lists")
-    monkeypatch.setattr(blocklists, "refresh_if_old", lambda: None)
+    monkeypatch.setattr(blocklists, "SPARE", FOLDER / "spare-lists")
+    monkeypatch.setattr(blocklists, "refresh_if_old", lambda starting=False: None)
     blocklists._load.cache_clear()
     yield
     with session() as db:
         for table in reversed(Base.metadata.sorted_tables):
             db.execute(table.delete())
-    for f in (FOLDER / "lists").glob("*"):
+    for f in [*(FOLDER / "lists").glob("*"), *(FOLDER / "spare-lists").glob("*")]:
         f.unlink()
     blocklists._load.cache_clear()
 
