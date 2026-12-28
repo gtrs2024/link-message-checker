@@ -38,4 +38,4 @@ def test_clicking_the_menu_opens_only_our_site():
     console.log(JSON.stringify(out));"""
     out = json.loads(subprocess.run(["node", "-e", harness], cwd=FOLDER, capture_output=True, text=True, check=True, timeout=20).stdout)
     assert out["menus"][0]["contexts"] == ["link"] and out["before"] == 0
-    assert out["tabs"] == ["http://localhost:8000/link#https%3A%2F%2Fevil.example%2F%3Fa%3D1%26b%3D2%23x"]
+    assert out["tabs"] == ["https://link-message-checker.vercel.app/link#https%3A%2F%2Fevil.example%2F%3Fa%3D1%26b%3D2%23x"]

@@ -1,5 +1,7 @@
 # Link and message checker
 
+**Live site:** <https://link-message-checker.vercel.app>
+
 Paste a link, an email or a text message and get a phishing risk score from 0 to 100, with the reasons in plain words. No account is needed. The site is in English. It can also read messages written in Hindi, with limited accuracy.
 
 It reads links as text and **never opens them**. It can miss things, so it never calls anything "safe".
@@ -122,7 +124,7 @@ The site runs on the free plans of [Vercel](https://vercel.com) (the website) an
    python3 -c "import secrets; print('SECRET_KEY=' + secrets.token_urlsafe(48)); print('CRON_SECRET=' + secrets.token_urlsafe(24))"
    ```
 2. On Vercel, choose **Add New > Project** and import this repository. Under **Environment Variables**, paste the two lines and add `CONTACT`. Then press **Deploy**. This first build stops with "Set DATABASE_URL", because there is no database yet.
-3. In the project, open **Storage**, create a **Neon** database in Singapore on the free plan, and connect it to the project. This adds `DATABASE_URL`.
+3. On Neon, create a project in Singapore on the free plan. Press **Connect** and copy the connection string, with connection pooling on. In the Vercel project, add it as `DATABASE_URL` under **Settings > Environment Variables**.
 4. Open **Deployments** and redeploy the last one.
 5. Open the site, check a link and a message, and download a report.
 
@@ -153,4 +155,4 @@ After turning on sign-in, open `/admin` and compare "Your address as this site s
 
 ## Chrome extension
 
-Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the `extension` folder. Right-click any link and choose **Check this link**. It uses the address in `extension/config.js`, which you change to your live site.
+Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the `extension` folder. Right-click any link and choose **Check this link**. It opens the live site. To use your own copy instead, change the address in `extension/config.js`.

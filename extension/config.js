@@ -1,3 +1,3 @@
-// The address of your checker. Change this one line before you publish the
-// extension, for example: "https://my-checker.vercel.app"
-const CHECKER = "http://localhost:8000";
+// The address of the checker. To use a copy on your own computer, change this
+// one line to "http://localhost:8000".
+const CHECKER = "https://link-message-checker.vercel.app";

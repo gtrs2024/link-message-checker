@@ -203,7 +203,8 @@ def test_rule5_message_text_and_files_are_not_stored_logged_or_sent(client, netw
             assert SECRET not in rows and "token=abc" not in rows and "Dear customer" not in rows, name
     out = capfd.readouterr()
     assert SECRET not in caplog.text + out.out + out.err
-    assert "evil-target.com" not in "".join(r.getMessage() for r in caplog.records if r.name.startswith(("checker", "app")))
+    # Every logger counts, also the HTTP library that asks the domain registries.
+    assert "evil-target.com" not in "".join(r.getMessage() for r in caplog.records)
     for request in network.requests:
         assert SECRET not in str(request.url) and SECRET.encode() not in request.content
     assert not any(SECRET in p.text for p in pages)

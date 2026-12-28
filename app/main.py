@@ -24,6 +24,10 @@ from .security import SecurityMiddleware
 from .web import Problem, page, translator
 
 log = logging.getLogger("checker")
+# These write every address they ask for, and a registry's address contains the site
+# name that someone is checking. Hosts keep the log, so only let real problems through.
+for library in ("httpx", "httpcore"):
+    logging.getLogger(library).setLevel(logging.WARNING)
 settings = get_settings()
 
 
