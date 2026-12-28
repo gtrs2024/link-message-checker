@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ t('scan.title') }}</h1>
+<p class="intro">{{ t('scan.intro') }}</p>
+
+<div class="checker" id="checker" data-tab="{{ tab }}" data-offline="{{ t('error.offline') }}" data-cleared="{{ t('result.cleared') }}"
+     {% if from_extension %}data-extension="1"{% endif %}>
+  <div class="tabs" id="tabs" aria-label="{{ t('scan.tabs') }}">
+    {% for id in ['text', 'file', 'qr', 'bulk'] %}
+    <a href="#form-{{ id }}" id="tab-{{ id }}" data-for="{{ id }}">{{ t('scan.tab_' + id) }}</a>
+    {% endfor %}
+  </div>
+
+  <form id="form-text" class="sheet" action="/check" method="post" autocomplete="off">
+    <label for="text">{{ t('scan.text_label') }}</label>
+    <textarea id="text" name="text" rows="6" required maxlength="1000000" spellcheck="false" autocapitalize="off" autocorrect="off"
+              aria-describedby="text-hint"></textarea>
+    <p class="hint" id="text-hint">{{ t('scan.text_hint') }}</p>
+    {{ actions('submit') }}
+    <p class="after"><a href="/#text" id="example" data-text="Dear customer, your account will be blocked within 24 hours. Complete your KYC now at https://mybannk-login.example/kyc/verify and enter the OTP to avoid a penalty.">{{ t('scan.example') }}</a></p>
+  </form>
+
+  <form id="form-file" class="sheet" action="/check/file" method="post" enctype="multipart/form-data" autocomplete="off">
+    <label for="file">{{ t('scan.file_label') }}</label>
+    <input id="file" type="file" name="file" required aria-describedby="file-hint">
+    <p class="hint" id="file-hint">{{ t('scan.file_hint') }}</p>
+    {{ actions('submit_file') }}
+  </form>
+
+  <form id="form-qr" class="sheet" action="/check/qr" method="post" enctype="multipart/form-data" autocomplete="off">
+    <label for="image">{{ t('scan.qr_label') }}</label>
+    <input id="image" type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" required aria-describedby="qr-hint">
+    <p class="hint" id="qr-hint">{{ t('scan.qr_hint') }}</p>
+    {{ actions('submit_qr') }}
+  </form>
+
+  <form id="form-bulk" class="sheet" action="/check/bulk" method="post" enctype="multipart/form-data" autocomplete="off">
+    <label for="urls">{{ t('scan.bulk_label') }}</label>
+    <textarea id="urls" name="urls" rows="6" spellcheck="false" autocapitalize="off"></textarea>
+    <label for="csv">{{ t('scan.bulk_file') }}</label>
+    <input id="csv" type="file" name="file" accept=".csv,text/csv" aria-describedby="csv-hint">
+    <p class="hint" id="csv-hint">{{ t('scan.bulk_hint') }}</p>
+    {{ actions('submit_bulk') }}
+  </form>
+  <p class="working" id="working" hidden>{{ t('scan.working') }}</p>
+</div>
+
+<p id="status" class="sr" role="status" aria-live="polite"></p>
+<div id="result" tabindex="-1">{% if results is defined %}{% include "_result.html" %}{% else %}<p class="empty">{{ t('scan.nothing_yet') }}</p>{% endif %}</div>
+{% endblock %}
+{% macro actions(label) %}
+<div class="actions">
+  <button type="submit">{{ t('scan.' + label) }}</button>
+  <p class="note">{{ t('scan.privacy') }}<a href="/privacy">{{ t('scan.privacy_link') }}</a></p>
+</div>
+{% endmacro %}

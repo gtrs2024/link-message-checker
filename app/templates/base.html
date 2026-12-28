@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="{% block robots %}index{% endblock %}">
+<title>{% block title %}{{ t('site.name') }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">{{ t('site.skip') }}</a>
+<header class="top">
+  <div class="wrap">
+    <a class="name" href="/">{{ t('site.name') }}</a>
+    <nav aria-label="{{ t('site.name') }}">
+      <ul>
+        {% for url, key in [('/', 'scan'), ('/about', 'about'), ('/privacy', 'privacy'), ('/api-docs', 'api'), ('/account', 'account')] %}
+        <li><a href="{{ url }}"{% if path == url %} aria-current="page"{% endif %}>{{ t('nav.' + key) }}</a></li>
+        {% endfor %}
+        {% if user %}<li><a href="/history"{% if path == '/history' %} aria-current="page"{% endif %}>{{ t('nav.history') }}</a></li>{% endif %}
+        {% if admin %}<li><a href="/admin"{% if path.startswith('/admin') %} aria-current="page"{% endif %}>{{ t('nav.admin') }}</a></li>{% endif %}
+      </ul>
+    </nav>
+    <p class="languages"><span class="sr">{{ t('site.language') }}:</span>
+      {% for code, label in languages.items() %}{% if code == lang %}<span lang="{{ code }}" aria-current="true">{{ label }}</span>{% else %}<a lang="{{ code }}" hreflang="{{ code }}" href="/language/{{ code }}?next={{ path|urlencode }}">{{ label }}</a>{% endif %}{% endfor %}
+    </p>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+{% block main %}{% endblock %}
+</main>
+<footer class="wrap bottom">
+  <p>{{ t('site.footer') }}</p>
+  <p>{{ t('site.footer_help') }} <span class="address">cybercrime.gov.in</span></p>
+</footer>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

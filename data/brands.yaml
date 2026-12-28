@@ -1,0 +1,100 @@
+# Brands that phishing often imitates. Edit this file to add more.
+#
+# names:    words that point to the brand when they appear in an address.
+#           Keep them distinctive: "sbi" is matched only as a whole word.
+# official: domains the brand uses. Each was opened on 28 December 2026 and
+#           either showed the brand's own site or redirected to it.
+# known:    believed to belong to the brand, but the site did not load or
+#           blocked the check that day. Not flagged as a fake, and not
+#           treated as official either. Confirm these by hand before launch.
+#
+# Endings that only checked organisations can register (such as .bank.in for
+# banks regulated by the RBI, and .gov.in) are listed at the bottom.
+brands:
+  # --- Indian banks ---
+  - {name: State Bank of India, group: bank, names: [sbi, onlinesbi, statebankofindia, yonosbi, sbiyono], official: [sbi.bank.in, sbi.co.in, onlinesbi.sbi], known: [onlinesbi.com, sbicard.com, sbilife.co.in]}
+  - {name: HDFC Bank, group: bank, names: [hdfc, hdfcbank], official: [hdfc.bank.in, hdfcbank.com], known: [hdfclife.com, hdfcergo.com, hdfcsec.com, hdfcfund.com]}
+  - {name: ICICI Bank, group: bank, names: [icici, icicibank], official: [icici.bank.in, icicibank.com], known: [iciciprulife.com, icicilombard.com, icicidirect.com]}
+  - {name: Axis Bank, group: bank, names: [axisbank], official: [axis.bank.in, axisbank.com], known: [axismaxlife.com]}
+  - {name: Kotak Mahindra Bank, group: bank, names: [kotak, kotakbank, kotakmahindra], official: [kotak.bank.in, kotak.com], known: [kotaksecurities.com, kotaklife.com]}
+  - {name: Punjab National Bank, group: bank, names: [pnb, pnbindia, pnbone, punjabnationalbank], official: [pnb.bank.in, pnbindia.in], known: [netpnb.com, pnbhousing.com]}
+  - {name: Bank of Baroda, group: bank, names: [bankofbaroda, bobibanking, bobworld], official: [bankofbaroda.bank.in, bankofbaroda.in], known: [bobcard.co.in]}
+  - {name: Canara Bank, group: bank, names: [canarabank], official: [canarabank.bank.in, canarabank.com], known: [canarabank.in]}
+  - {name: Union Bank of India, group: bank, names: [unionbankofindia, unionbankonline], official: [unionbankofindia.bank.in], known: [unionbankofindia.co.in, unionbankonline.co.in]}
+  - {name: Bank of India, group: bank, names: [bankofindia], official: [], known: [bankofindia.co.in, bankofindia.bank.in]}
+  - {name: Indian Bank, group: bank, names: [indianbank], official: [indianbank.bank.in, indianbank.in], known: [indianbank.net.in]}
+  - {name: IDBI Bank, group: bank, names: [idbi, idbibank], official: [idbi.bank.in, idbibank.in], known: []}
+  - {name: Yes Bank, group: bank, names: [yesbank], official: [], known: [yes.bank.in, yesbank.in]}
+  - {name: IndusInd Bank, group: bank, names: [indusind], official: [indusind.bank.in], known: [indusind.com]}
+  - {name: IDFC FIRST Bank, group: bank, names: [idfc, idfcfirst, idfcfirstbank], official: [idfcfirst.bank.in, idfcfirstbank.com], known: []}
+  - {name: Federal Bank, group: bank, names: [federalbank], official: [federal.bank.in, federalbank.co.in], known: []}
+  - {name: Central Bank of India, group: bank, names: [centralbankofindia], official: [centralbank.bank.in], known: [centralbankofindia.co.in]}
+  - {name: Indian Overseas Bank, group: bank, names: [indianoverseasbank], official: [iob.bank.in], known: [iob.in]}
+  - {name: Reserve Bank of India, group: bank, names: [reservebankofindia], official: [rbi.org.in], known: []}
+  - {name: India Post Payments Bank, group: bank, names: [ippb, ippbonline], official: [ippbonline.bank.in], known: [ippbonline.com]}
+  - {name: Life Insurance Corporation, group: bank, names: [licindia], official: [licindia.in], known: []}
+  # --- Payment apps ---
+  - {name: Paytm, group: payment, names: [paytm], official: [paytm.com], known: [paytmbank.com, paytmmoney.com, paytm.in]}
+  - {name: PhonePe, group: payment, names: [phonepe, phonepay], official: [phonepe.com], known: []}
+  - {name: BHIM / NPCI, group: payment, names: [npci, bhimupi], official: [], known: [npci.org.in, bhimupi.org.in]}
+  - {name: MobiKwik, group: payment, names: [mobikwik], official: [mobikwik.com], known: []}
+  - {name: Razorpay, group: payment, names: [razorpay], official: [razorpay.com], known: []}
+  - {name: CRED, group: payment, names: [credclub], official: [cred.club], known: []}
+  - {name: PayPal, group: payment, names: [paypal], official: [paypal.com], known: [paypalobjects.com, paypal.me, paypal-community.com]}
+  # --- Delivery ---
+  - {name: India Post, group: delivery, names: [indiapost, indiapostgov], official: [indiapost.gov.in], known: []}
+  - {name: Blue Dart, group: delivery, names: [bluedart], official: [bluedart.com], known: []}
+  - {name: Delhivery, group: delivery, names: [delhivery], official: [delhivery.com], known: []}
+  - {name: DTDC, group: delivery, names: [dtdc], official: [dtdc.com], known: [dtdc.in]}
+  - {name: Ekart, group: delivery, names: [ekartlogistics], official: [ekartlogistics.com], known: [ekartlogistics.in]}
+  - {name: XpressBees, group: delivery, names: [xpressbees], official: [xpressbees.com], known: []}
+  - {name: Shadowfax, group: delivery, names: [shadowfax], official: [shadowfax.in], known: []}
+  - {name: FedEx, group: delivery, names: [fedex], official: [fedex.com], known: []}
+  - {name: DHL, group: delivery, names: [dhl], official: [], known: [dhl.com, dhl.de, dhl.co.in, dhlecommerce.com]}
+  - {name: UPS, group: delivery, names: [upsdelivery, upsparcel, upstracking], official: [ups.com], known: []}
+  # --- Government ---
+  - {name: Income Tax Department, group: government, names: [incometax, incometaxindia, itrefund], official: [incometax.gov.in], known: [incometaxindia.gov.in]}
+  - {name: Aadhaar (UIDAI), group: government, names: [uidai, aadhaar, aadhar, myaadhaar], official: [], known: [uidai.gov.in]}
+  - {name: EPFO, group: government, names: [epfo, epfindia], official: [epfindia.gov.in, epfo.gov.in], known: []}
+  - {name: IRCTC, group: government, names: [irctc], official: [], known: [irctc.co.in, irctc.com, irctctourism.com]}
+  - {name: DigiLocker, group: government, names: [digilocker], official: [digilocker.gov.in], known: []}
+  - {name: Passport Seva, group: government, names: [passportindia, passportseva], official: [passportindia.gov.in], known: []}
+  - {name: Parivahan, group: government, names: [parivahan, echallan], official: [parivahan.gov.in], known: []}
+  - {name: PM-KISAN, group: government, names: [pmkisan], official: [], known: [pmkisan.gov.in]}
+  # --- Shops, telecom, travel ---
+  - {name: Amazon, group: shop, names: [amazon, amaz0n], official: [amazon.in, amazon.com], known: [amazonpay.in, amazonaws.com, amazon.co.uk, amazon.de, amazon.co.jp, amazon.ca, amazon.fr, amazon.it, amazon.es, amazon.com.au, amazon.ae, amazon.sg, amazon.jobs, amazon.dev, aboutamazon.com, aboutamazon.in, primevideo.com]}
+  - {name: Flipkart, group: shop, names: [flipkart], official: [flipkart.com], known: [flipkart.net, flipkartcareers.com]}
+  - {name: Myntra, group: shop, names: [myntra], official: [myntra.com], known: []}
+  - {name: Meesho, group: shop, names: [meesho], official: [], known: [meesho.com, meesho.io]}
+  - {name: Jio, group: telecom, names: [reliancejio, jiofiber, myjio, jiorecharge], official: [jio.com], known: [jiomart.com, jiosaavn.com, jiocinema.com]}
+  - {name: Airtel, group: telecom, names: [airtel], official: [airtel.in], known: [airtel.com, airtelbank.com, airtel.africa]}
+  - {name: BSNL, group: telecom, names: [bsnl], official: [bsnl.co.in], known: [bsnl.in]}
+  - {name: Zomato, group: shop, names: [zomato], official: [zomato.com], known: []}
+  - {name: Swiggy, group: shop, names: [swiggy], official: [], known: [swiggy.com, swiggy.in]}
+  - {name: MakeMyTrip, group: shop, names: [makemytrip], official: [], known: [makemytrip.com]}
+  # --- International services ---
+  - {name: Google, group: online, names: [google, gmail, googledrive], official: [google.com], known: [google.co.in, gmail.com, google.dev, googleapis.com, googleusercontent.com, googleblog.com, blog.google, withgoogle.com, google.co.uk, google.de, google.fr, google.ca, google.com.au, google.co.jp, googlesource.com, google.org]}
+  - {name: Microsoft, group: online, names: [microsoft, outlook, office365, onedrive, sharepoint, microsoftonline], official: [microsoft.com], known: [microsoftonline.com, live.com, outlook.com, office.com, office365.com, office.net, sharepoint.com, onedrive.com, windows.net, windows.com, microsoft365.com, azure.com, microsoftedge.com, msn.com, cloud.microsoft]}
+  - {name: Apple, group: online, names: [appleid, icloud, applesupport], official: [apple.com], known: [icloud.com]}
+  - {name: Facebook, group: online, names: [facebook, faceb00k, fbsecurity], official: [facebook.com], known: [fb.com, meta.com, facebook.net, messenger.com, facebookmail.com]}
+  - {name: Instagram, group: online, names: [instagram], official: [instagram.com], known: [cdninstagram.com]}
+  - {name: WhatsApp, group: online, names: [whatsapp], official: [whatsapp.com], known: [whatsapp.net, wa.me]}
+  - {name: Netflix, group: online, names: [netflix], official: [netflix.com], known: [nflxext.com, netflix.net]}
+  - {name: LinkedIn, group: online, names: [linkedin], official: [linkedin.com], known: [licdn.com, lnkd.in]}
+  - {name: Telegram, group: online, names: [telegram], official: [telegram.org], known: [t.me, telegram.me, telegram.dog]}
+  - {name: Dropbox, group: online, names: [dropbox], official: [dropbox.com], known: [dropboxusercontent.com, dropbox.tech, dropboxmail.com]}
+  - {name: Adobe, group: online, names: [adobe], official: [], known: [adobe.com, adobe.io, adobesign.com, adobelogin.com]}
+  - {name: DocuSign, group: online, names: [docusign], official: [docusign.com], known: [docusign.net]}
+  - {name: Yahoo, group: online, names: [yahoo], official: [], known: [yahoo.com, yahoo.co.jp, yahoo.net, yahooinc.com]}
+  - {name: Steam, group: online, names: [steamcommunity, steampowered], official: [steampowered.com], known: [steamcommunity.com]}
+  - {name: Roblox, group: online, names: [roblox], official: [roblox.com], known: [rbxcdn.com]}
+  - {name: MetaMask, group: online, names: [metamask], official: [metamask.io, metamask.com], known: []}
+  - {name: Coinbase, group: online, names: [coinbase], official: [], known: [coinbase.com]}
+  - {name: Binance, group: online, names: [binance], official: [], known: [binance.com, binance.us, binance.org]}
+  - {name: Chase, group: online, names: [chasebank, chaseonline], official: [chase.com], known: [jpmorganchase.com]}
+  - {name: Wells Fargo, group: online, names: [wellsfargo], official: [wellsfargo.com], known: []}
+  - {name: Bank of America, group: online, names: [bankofamerica], official: [bankofamerica.com], known: [bofa.com]}
+  - {name: HSBC, group: online, names: [hsbc], official: [hsbc.com], known: [hsbc.co.in, hsbc.co.uk, hsbc.com.hk]}
+
+# Only checked organisations can register names under these endings.
+restricted_endings: [bank.in, gov.in, nic.in, mil.in, ac.in, res.in, gov, mil, edu, ac.uk, gov.uk]

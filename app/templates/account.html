@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block robots %}noindex{% endblock %}
+{% block title %}{{ t('account.title') }} - {{ t('site.name') }}{% endblock %}
+{% macro token() %}<input type="hidden" name="form" value="{{ form_token }}">{% endmacro %}
+{% block main %}
+<h1>{{ t('account.title') }}</h1>
+{% if not user %}
+<p>{{ t('account.why') }}</p>
+{% if settings.accounts_enabled %}<p><a class="button" href="/sign-in">{{ t('account.sign_in') }}</a></p>
+{% else %}<p class="message">{{ t('account.not_ready') }}</p>{% endif %}
+{% else %}
+<p>{{ t('account.signed_in', email=user.email) }}</p>
+<form action="/sign-out" method="post">{{ token() }}<button class="plain">{{ t('account.sign_out') }}</button></form>
+
+<h2>{{ t('account.history_title') }}</h2>
+<p>{{ t('account.history_text') }}</p>
+<form action="/history/keep" method="post">{{ token() }}
+{% if user.keep_history %}<input type="hidden" name="keep" value="no"><button class="plain">{{ t('account.history_off') }}</button>
+{% else %}<input type="hidden" name="keep" value="yes"><button class="plain">{{ t('account.history_on') }}</button>{% endif %}
+</form>
+
+<h2>{{ t('account.gmail_title') }}</h2>
+{% if not settings.gmail_ready %}<p>{{ t('gmail.disabled') }}</p>
+{% else %}<p>{{ t('gmail.text') }}</p>
+{% if gmail_linked %}<p><a class="button" href="/gmail">{{ t('gmail.title') }}</a></p>
+<form action="/gmail/disconnect" method="post">{{ token() }}<button class="plain">{{ t('gmail.disconnect') }}</button></form>
+{% else %}<p><a class="button plain" href="/gmail/connect">{{ t('gmail.connect') }}</a></p>{% endif %}{% endif %}
+
+<h2>{{ t('account.keys_title') }}</h2>
+<p>{{ t('account.keys_text') }} <a href="/api-docs">{{ t('nav.api') }}</a></p>
+{% if new_key %}<div class="message" role="status"><p>{{ t('account.key_new') }}</p><p><code>{{ new_key }}</code></p></div>{% endif %}
+{% if keys %}
+<div class="scroll"><table>
+<thead><tr><th scope="col">{{ t('account.key_name') }}</th><th scope="col">{{ t('account.key_col') }}</th><th scope="col">{{ t('account.created') }}</th><th scope="col">{{ t('account.last_used') }}</th><th scope="col"><span class="sr">{{ t('account.key_delete') }}</span></th></tr></thead>
+<tbody>{% for k in keys %}<tr><td>{{ k.name }}</td><td><code>{{ k.prefix }}…</code></td><td class="keep">{{ k.created.strftime('%Y-%m-%d') }}</td><td class="keep">{{ k.last_used.strftime('%Y-%m-%d') if k.last_used else t('account.never') }}</td>
+<td><form action="/account/keys/{{ k.id }}/delete" method="post">{{ token() }}<button class="danger" aria-label="{{ t('account.key_delete') }}: {{ k.name }}">{{ t('account.key_delete') }}</button></form></td></tr>{% endfor %}</tbody>
+</table></div>{% endif %}
+{% if keys|length < max_keys %}
+<form action="/account/keys" method="post" class="stack">{{ token() }}<label for="name">{{ t('account.key_name') }}</label><input type="text" id="name" name="name" maxlength="60" required><button class="plain">{{ t('account.key_create') }}</button></form>
+{% endif %}
+
+<h2>{{ t('account.export_title') }}</h2>
+<p><a href="/account/export">{{ t('account.export') }}</a></p>
+
+<h2>{{ t('account.delete_title') }}</h2>
+<p>{{ t('account.delete_text') }}</p>
+<form action="/account/delete" method="post" class="stack">{{ token() }}<label for="confirm">{{ t('account.delete_confirm') }}</label><input type="text" id="confirm" name="confirm" pattern="[Dd][Ee][Ll][Ee][Tt][Ee]" required autocomplete="off"><button class="danger">{{ t('account.delete') }}</button></form>
+{% endif %}
+{% endblock %}

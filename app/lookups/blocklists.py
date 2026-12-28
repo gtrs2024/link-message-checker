@@ -1,0 +1,172 @@
+"""Blocklists that we download and search on our own server, so nothing about a
+scan leaves it. Update them with:  python -m app.lookups.blocklists
+
+Entries are stored as short hashes. That keeps memory small, and means the
+repository never contains a list of live phishing links.
+"""
+from __future__ import annotations
+
+import csv
+import datetime as dt
+import gzip
+import hashlib
+import io
+import json
+import threading
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+
+from ..checks.urltools import BadURL, ParsedURL, parse
+from ..config import get_settings
+from . import cache
+from .http import call
+
+FOLDER = Path(__file__).resolve().parents[2] / "data" / "blocklist"
+MAX_AGE = dt.timedelta(days=14)          # an older list is "couldn't check", not "clear"
+REFRESH = dt.timedelta(hours=12)
+LISTS = {
+    "phishing_database": {
+        "links": "https://phish.co.za/latest/phishing-links-ACTIVE.txt",
+        "domains": "https://phish.co.za/latest/phishing-domains-ACTIVE.txt"},
+    "phishtank": {"links": "https://data.phishtank.com/data/online-valid.csv.gz"},
+}
+
+
+def short_hash(text: str) -> int:
+    return int.from_bytes(hashlib.sha256(text.encode()).digest()[:8], "big")
+
+
+def url_key(url: ParsedURL) -> str:
+    """host + path, ignoring http/https, "www." and a final slash."""
+    return url.host.removeprefix("www.") + url.path.rstrip("/")
+
+
+def _hashes(urls) -> np.ndarray:
+    out = set()
+    for raw in urls:
+        try:
+            p = parse(raw)
+        except BadURL:
+            continue
+        # A bare address of a big site or a shortener would block far too much.
+        if p.path.strip("/") or not _too_broad(p):
+            out.add(short_hash(url_key(p)))
+    return np.array(sorted(out), dtype=np.uint64)
+
+
+def _too_broad(p: ParsedURL) -> bool:
+    from ..checks.brands import is_official
+    from ..checks.url_check import is_popular, is_shortener
+    return is_popular(p) or is_shortener(p) or is_official(p)
+
+
+def build(name: str, links: list[str], domains: list[str]) -> dict:
+    FOLDER.mkdir(parents=True, exist_ok=True)
+    data = {"links": _hashes(links), "domains": _hashes(domains)}
+    part = FOLDER / f"{name}.part.npz"
+    np.savez_compressed(part, **data)
+    part.replace(FOLDER / f"{name}.npz")
+    info = {"updated": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+            "links": int(len(data["links"])), "domains": int(len(data["domains"]))}
+    (FOLDER / f"{name}.json").write_text(json.dumps(info))
+    _load.cache_clear()
+    return info
+
+
+def _download(url: str) -> bytes:
+    reply = call("GET", url, timeout=60, max_bytes=80_000_000)
+    if reply.status_code == 302 and "phishtank" in url:      # PhishTank hands over to its own CDN
+        reply = call("GET", reply.headers["location"], timeout=60, max_bytes=80_000_000)
+    if reply.status_code != 200:
+        raise RuntimeError(f"http_{reply.status_code}")
+    return reply.content
+
+
+def update(name: str) -> dict:
+    try:
+        if name == "phishtank":
+            rows = csv.DictReader(io.StringIO(gzip.decompress(_download(LISTS[name]["links"])).decode("utf-8", "replace")))
+            info = build(name, [r["url"] for r in rows if r.get("verified") == "yes"], [])
+        else:
+            links = _download(LISTS[name]["links"]).decode("utf-8", "replace").split()
+            domains = _download(LISTS[name]["domains"]).decode("utf-8", "replace").split()
+            if len(links) < 1000:
+                raise RuntimeError("list looks empty")
+            info = build(name, links, domains)
+    except Exception as exc:
+        cache.health(name, str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__)
+        raise
+    cache.health(name)
+    return info
+
+
+@lru_cache(maxsize=4)
+def _load(name: str) -> dict | None:
+    path = FOLDER / f"{name}.npz"
+    if not path.exists():
+        return None
+    with np.load(path) as z:
+        data = {k: z[k] for k in z.files}
+    info = json.loads((FOLDER / f"{name}.json").read_text())
+    return data | {"updated": dt.datetime.fromisoformat(info["updated"]), "info": info}
+
+
+def info(name: str) -> dict | None:
+    data = _load(name)
+    return data["info"] if data else None
+
+
+def _contains(array: np.ndarray, text: str) -> bool:
+    h = np.uint64(short_hash(text))
+    i = int(np.searchsorted(array, h))
+    return i < len(array) and array[i] == h
+
+
+def is_listed(name: str, url: ParsedURL) -> bool:
+    """True on a match. Raises if the list is missing or too old."""
+    data = _load(name)
+    if data is None or dt.datetime.now(dt.UTC) - data["updated"] > MAX_AGE:
+        raise RuntimeError("list missing or out of date")
+    key = url_key(url)
+    if _contains(data["links"], key):
+        return True
+    host = url.host.removeprefix("www.")
+    # The exact host, then the registered domain (but not a whole shared host).
+    names = {host} | ({url.registered_domain} if url.registered_domain else set())
+    return any(_contains(data["domains"], n) for n in names if n)
+
+
+def enabled() -> list[str]:
+    return ["phishing_database"] + (["phishtank"] if get_settings().phishtank_enabled else [])
+
+
+_refreshing = threading.Lock()
+
+
+def refresh_if_old() -> None:
+    """Called when the app starts and now and then after scans. Runs in the background."""
+    def work():
+        if not _refreshing.acquire(blocking=False):
+            return
+        try:
+            for name in enabled():
+                data = _load(name)
+                if data is None or dt.datetime.now(dt.UTC) - data["updated"] > REFRESH:
+                    if cache.get(f"listtry:{name}") is None:        # at most one try every 30 minutes
+                        cache.put(f"listtry:{name}", 1, 1800)
+                        try:
+                            update(name)
+                        except Exception:
+                            pass                                     # recorded in lookup health
+        finally:
+            _refreshing.release()
+    threading.Thread(target=work, daemon=True).start()
+
+
+if __name__ == "__main__":
+    from ..db import create_tables
+    create_tables()
+    for list_name in enabled():
+        print(list_name, update(list_name))

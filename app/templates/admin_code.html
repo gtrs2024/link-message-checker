@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block robots %}noindex{% endblock %}
+{% block title %}Admin{% endblock %}
+{% block main %}
+<h1>Admin</h1>
+{% if secret %}
+<h2>Set up your authenticator app</h2>
+<p>Scan this code with an authenticator app, or type the key in by hand. Then enter the 6-digit code it shows. The key is shown only until you finish.</p>
+<p><img src="/admin/code.svg" width="220" height="220" alt="QR code for your authenticator app. The same key is written below."></p>
+<p><code>{{ secret }}</code></p>
+{% else %}<p>Enter the 6-digit code from your authenticator app.</p>{% endif %}
+<form action="/admin/code" method="post" class="stack"><input type="hidden" name="form" value="{{ form_token }}">
+<label for="code">Code</label><input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required><button>Continue</button></form>
+{% endblock %}

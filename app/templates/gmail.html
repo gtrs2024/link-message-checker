@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block robots %}noindex{% endblock %}
+{% block title %}{{ t('gmail.title') }} - {{ t('site.name') }}{% endblock %}
+{% block main %}
+<h1>{{ t('gmail.title') }}</h1>
+{% if not rows %}<p class="empty">{{ t('gmail.empty') }}</p>{% else %}
+<p>{{ t('gmail.intro') }} {{ t('gmail.text') }}</p>
+<form action="/gmail/check" method="post"><input type="hidden" name="form" value="{{ form_token }}">
+<table><thead><tr><th scope="col"><span class="sr">{{ t('gmail.check') }}</span></th><th scope="col">{{ t('gmail.col_from') }}</th><th scope="col">{{ t('gmail.col_subject') }}</th></tr></thead>
+<tbody>{% for m in rows %}<tr><td><input type="checkbox" name="picked" value="{{ m.id }}" id="m{{ loop.index }}"></td><td class="address">{{ m.sender or t('gmail.from_none') }}</td><td><label for="m{{ loop.index }}">{{ m.subject or '-' }}</label></td></tr>{% endfor %}</tbody></table>
+<button>{{ t('gmail.check') }}</button></form>
+{% endif %}
+{% endblock %}

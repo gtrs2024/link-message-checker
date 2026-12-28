@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block robots %}noindex{% endblock %}
+{% block title %}Admin{% endblock %}
+{% macro when(x) %}{{ x.strftime('%Y-%m-%d %H:%M') if x else 'Never' }}{% endmacro %}
+{% block main %}
+<h1>Admin</h1>
+<p>Model version: {{ version }}. All times are UTC. Nothing here shows who used the site or what they pasted.</p>
+
+<h2 id="reports">Wrong-result reports</h2>
+<p>{{ waiting }} waiting for review. Reports are deleted after {{ settings.report_keep_days }} days. They never change the model by themselves: anyone can send a false report.</p>
+{% if reports %}<div class="scroll"><table>
+<thead><tr><th scope="col">Address</th><th scope="col">Score</th><th scope="col">Visitor says</th><th scope="col">Date</th><th scope="col">Action</th></tr></thead>
+<tbody>{% for r in reports %}<tr><td class="address">{{ r.url }}</td><td class="number">{{ r.score }}</td><td>{{ r.verdict|capitalize }}</td><td class="keep">{{ when(r.created) }}</td>
+<td><form action="/admin/reports/{{ r.id }}" method="post"><input type="hidden" name="form" value="{{ form_token }}">
+{% if r.reviewed %}Reviewed {% else %}<button class="plain" name="action" value="reviewed" aria-label="Mark report {{ r.id }} as reviewed">Mark reviewed</button> {% endif %}<button class="danger" name="action" value="delete" aria-label="Delete report {{ r.id }}">Delete</button></form></td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="empty">No reports.</p>{% endif %}
+
+<h2>Lookup health</h2>
+{% if health %}<div class="scroll"><table>
+<thead><tr><th scope="col">Service</th><th scope="col">Worked</th><th scope="col">Failed</th><th scope="col">Last worked</th><th scope="col">Last failed</th><th scope="col">Last error</th></tr></thead>
+<tbody>{% for h in health %}<tr><th scope="row">{{ t('service.' + h.service) }}</th><td class="number">{{ h.ok }}</td><td class="number">{{ h.failed }}</td><td class="keep">{{ when(h.last_ok) }}</td><td class="keep">{{ when(h.last_failed) }}</td><td>{{ h.last_error or '-' }}</td></tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="empty">No lookups yet.</p>{% endif %}
+<h3>Downloaded blocklists</h3>
+<div class="scroll"><table><thead><tr><th scope="col">List</th><th scope="col">Switched on</th><th scope="col">Addresses</th><th scope="col">Domains</th><th scope="col">Updated</th></tr></thead>
+<tbody>{% for name, info in lists.items() %}<tr><th scope="row">{{ t('service.' + name) }}</th><td>{{ 'Yes' if name in enabled else 'No' }}</td>{% if info %}<td class="number">{{ info.links }}</td><td class="number">{{ info.domains }}</td><td class="keep">{{ info.updated[:16]|replace('T', ' ') }}</td>{% else %}<td colspan="3">Not downloaded</td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+
+<h2>Usage</h2>
+{% if usage %}<div class="scroll"><table>
+<thead><tr><th scope="col">Day</th>{% for k in kinds %}<th scope="col">{{ k|replace('_', ' ')|capitalize }}</th>{% endfor %}</tr></thead>
+<tbody>{% for day, row in usage.items() %}<tr><th scope="row" class="keep">{{ day }}</th>{% for k in kinds %}<td class="number">{{ row.get(k, 0) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>{% else %}<p class="empty">No checks yet.</p>{% endif %}
+{% endblock %}

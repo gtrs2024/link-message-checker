@@ -1,0 +1,340 @@
+{
+ "version": "2026.12.28",
+ "measured": "2026-12-28",
+ "recent_days": 60,
+ "recent_newest": "2026-12-28",
+ "train_links": 151195,
+ "train_emails": 9472,
+ "links": {
+  "test": {
+   "cut": 31,
+   "true_positive": 11155,
+   "false_negative": 6509,
+   "false_positive": 126,
+   "true_negative": 14799,
+   "precision": 0.9888,
+   "recall": 0.6315,
+   "false_positive_rate": 0.0084,
+   "recall_interval": [
+    0.6244,
+    0.6386
+   ],
+   "false_positive_interval": [
+    0.0071,
+    0.01
+   ]
+  },
+  "test_high": {
+   "cut": 61,
+   "true_positive": 8722,
+   "false_negative": 8942,
+   "false_positive": 22,
+   "true_negative": 14903,
+   "precision": 0.9975,
+   "recall": 0.4938,
+   "false_positive_rate": 0.0015,
+   "recall_interval": [
+    0.4864,
+    0.5011
+   ],
+   "false_positive_interval": [
+    0.001,
+    0.0022
+   ]
+  },
+  "test_by_source": {
+   "commoncrawl": {
+    "flagged": 65,
+    "total": 5690,
+    "rate": 0.0114,
+    "interval": [
+     0.009,
+     0.0145
+    ]
+   },
+   "phishing_database": {
+    "flagged": 4771,
+    "total": 6114,
+    "rate": 0.7803,
+    "interval": [
+     0.7698,
+     0.7905
+    ]
+   },
+   "phiusiil": {
+    "flagged": 6445,
+    "total": 20785,
+    "rate": 0.3101,
+    "interval": [
+     0.3038,
+     0.3164
+    ]
+   }
+  },
+  "genuine_with_path": {
+   "flagged": 55,
+   "total": 5542,
+   "rate": 0.0099,
+   "interval": [
+    0.0076,
+    0.0129
+   ]
+  },
+  "genuine_homepages": {
+   "flagged": 71,
+   "total": 9383,
+   "rate": 0.0076,
+   "interval": [
+    0.006,
+    0.0095
+   ]
+  },
+  "login_pages": {
+   "flagged": 1,
+   "total": 405,
+   "rate": 0.0025,
+   "interval": [
+    0.0004,
+    0.0139
+   ],
+   "sites": 52
+  },
+  "login_pages_high": {
+   "flagged": 0,
+   "total": 405,
+   "rate": 0.0,
+   "interval": [
+    0.0,
+    0.0094
+   ]
+  },
+  "login_by_group": {
+   "bank": {
+    "flagged": 0,
+    "total": 75,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.0487
+    ],
+    "sites": 10
+   },
+   "college": {
+    "flagged": 1,
+    "total": 179,
+    "rate": 0.0056,
+    "interval": [
+     0.001,
+     0.031
+    ],
+    "sites": 18
+   },
+   "delivery": {
+    "flagged": 0,
+    "total": 29,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.117
+    ],
+    "sites": 3
+   },
+   "government": {
+    "flagged": 0,
+    "total": 1,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.7935
+    ],
+    "sites": 1
+   },
+   "online": {
+    "flagged": 0,
+    "total": 79,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.0464
+    ],
+    "sites": 8
+   },
+   "payment": {
+    "flagged": 0,
+    "total": 17,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.1843
+    ],
+    "sites": 3
+   },
+   "shop": {
+    "flagged": 0,
+    "total": 25,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.1332
+    ],
+    "sites": 9
+   }
+  },
+  "login_not_on_brand_list": {
+   "flagged": 1,
+   "total": 203,
+   "rate": 0.0049,
+   "interval": [
+    0.0009,
+    0.0274
+   ]
+  },
+  "recent_phishing": {
+   "flagged": 1944,
+   "total": 2948,
+   "rate": 0.6594,
+   "interval": [
+    0.6421,
+    0.6763
+   ]
+  },
+  "recent_phishing_high": {
+   "flagged": 1334,
+   "total": 2948,
+   "rate": 0.4525,
+   "interval": [
+    0.4346,
+    0.4705
+   ]
+  }
+ },
+ "emails": {
+  "test": {
+   "cut": 31,
+   "true_positive": 212,
+   "false_negative": 14,
+   "false_positive": 16,
+   "true_negative": 1738,
+   "precision": 0.9298,
+   "recall": 0.9381,
+   "false_positive_rate": 0.0091,
+   "recall_interval": [
+    0.8987,
+    0.9627
+   ],
+   "false_positive_interval": [
+    0.0056,
+    0.0148
+   ]
+  },
+  "test_high": {
+   "cut": 61,
+   "true_positive": 199,
+   "false_negative": 27,
+   "false_positive": 5,
+   "true_negative": 1749,
+   "precision": 0.9755,
+   "recall": 0.8805,
+   "false_positive_rate": 0.0029,
+   "recall_interval": [
+    0.8318,
+    0.9166
+   ],
+   "false_positive_interval": [
+    0.0012,
+    0.0067
+   ]
+  },
+  "by_source": {
+   "enron": {
+    "flagged": 15,
+    "total": 1188,
+    "rate": 0.0126,
+    "interval": [
+     0.0077,
+     0.0207
+    ]
+   },
+   "nazario": {
+    "flagged": 212,
+    "total": 226,
+    "rate": 0.9381,
+    "interval": [
+     0.8987,
+     0.9627
+    ]
+   },
+   "spamassassin": {
+    "flagged": 1,
+    "total": 566,
+    "rate": 0.0018,
+    "interval": [
+     0.0003,
+     0.0099
+    ]
+   }
+  },
+  "unseen_source": {
+   "enron": {
+    "flagged": 95,
+    "total": 1188,
+    "rate": 0.08,
+    "interval": [
+     0.0659,
+     0.0968
+    ]
+   },
+   "spamassassin": {
+    "flagged": 3,
+    "total": 566,
+    "rate": 0.0053,
+    "interval": [
+     0.0018,
+     0.0155
+    ]
+   }
+  }
+ },
+ "messages": {
+  "hi": {
+   "cut": 31,
+   "true_positive": 0,
+   "false_negative": 22,
+   "false_positive": 0,
+   "true_negative": 224,
+   "precision": 0.0,
+   "recall": 0.0,
+   "false_positive_rate": 0.0,
+   "recall_interval": [
+    0.0,
+    0.1487
+   ],
+   "false_positive_interval": [
+    0.0,
+    0.0169
+   ],
+   "phishing": 22,
+   "total": 246
+  },
+  "en_in": {
+   "cut": 31,
+   "true_positive": 10,
+   "false_negative": 14,
+   "false_positive": 0,
+   "true_negative": 367,
+   "precision": 1.0,
+   "recall": 0.4167,
+   "false_positive_rate": 0.0,
+   "recall_interval": [
+    0.2447,
+    0.6117
+   ],
+   "false_positive_interval": [
+    0.0,
+    0.0104
+   ],
+   "phishing": 24,
+   "total": 391
+  }
+ }
+}

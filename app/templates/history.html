@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block robots %}noindex{% endblock %}
+{% block title %}{{ t('history.title') }} - {{ t('site.name') }}{% endblock %}
+{% block main %}
+<h1>{{ t('history.title') }}</h1>
+{% if not user or not user.keep_history %}
+<p>{{ t('history.how') }}</p><p><a href="/account">{{ t('nav.account') }}</a></p>
+{% elif not rows %}<p class="empty">{{ t('history.empty') }}</p>
+{% else %}
+<div class="scroll"><table>
+<thead><tr><th scope="col">{{ t('history.domain') }}</th><th scope="col">{{ t('history.score') }}</th><th scope="col">{{ t('history.result') }}</th><th scope="col">{{ t('history.date') }}</th></tr></thead>
+<tbody>{% for h in rows %}<tr><td class="address">{{ h.domain }}</td><td class="number">{{ h.score }}</td><td>{{ t('label.' + h.label) }}</td><td class="keep">{{ h.created.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<form action="/history/clear" method="post"><input type="hidden" name="form" value="{{ form_token }}"><button class="danger">{{ t('history.clear') }}</button></form>
+{% endif %}
+{% endblock %}

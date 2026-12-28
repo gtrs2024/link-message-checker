@@ -1,0 +1,134 @@
+{
+ "version": "2026.12.28",
+ "trained": "2026-12-28",
+ "scikit_learn": "1.10.0",
+ "url": {
+  "chosen": {
+   "min_samples_leaf": 4,
+   "average_precision": 0.9432,
+   "recall_at_1pct_fpr": 0.6448
+  },
+  "tried": [
+   {
+    "min_samples_leaf": 4,
+    "average_precision": 0.9432,
+    "recall_at_1pct_fpr": 0.6448
+   },
+   {
+    "min_samples_leaf": 10,
+    "average_precision": 0.943,
+    "recall_at_1pct_fpr": 0.6414
+   }
+  ],
+  "train_rows": 151195,
+  "importances": {
+   "host_digit_share": 0.1455,
+   "cheap_ending": 0.1395,
+   "host_digits": 0.1332,
+   "shared_host": 0.0836,
+   "subdomains": 0.0669,
+   "host_length": 0.0542,
+   "path_entropy": 0.0419,
+   "path_length": 0.0413,
+   "host_entropy": 0.0403,
+   "host_randomness": 0.039,
+   "path_depth": 0.0309,
+   "file_ending": 0.0272,
+   "host_hyphens": 0.0223,
+   "path_words": 0.0216,
+   "domain_length": 0.0206,
+   "path_digits": 0.0199,
+   "host_words": 0.0193,
+   "country_ending": 0.018,
+   "longest_label": 0.016,
+   "query_length": 0.0094,
+   "query_parts": 0.0042,
+   "encoded_share": 0.003,
+   "punycode": 0.0017,
+   "ip_host": 0.0007,
+   "double_slash": 0.0,
+   "at_sign": 0.0,
+   "odd_port": 0.0
+  }
+ },
+ "email": {
+  "chosen": {
+   "C": 1.0,
+   "average_precision": 0.9918,
+   "recall_at_1pct_fpr": 0.9791
+  },
+  "tried": [
+   {
+    "C": 1.0,
+    "average_precision": 0.9918,
+    "recall_at_1pct_fpr": 0.9791
+   },
+   {
+    "C": 5.0,
+    "average_precision": 0.9935,
+    "recall_at_1pct_fpr": 0.9791
+   },
+   {
+    "C": 20.0,
+    "average_precision": 0.9935,
+    "recall_at_1pct_fpr": 0.9895
+   }
+  ],
+  "train_rows": 9472,
+  "words": 1521,
+  "most_phishing_words": [
+   "account",
+   "your",
+   "email",
+   "dear",
+   "payment",
+   "click",
+   "kindly",
+   "view",
+   "de",
+   "emails",
+   "verify",
+   "delivery",
+   "expire",
+   "notification",
+   "mailbox",
+   "bank",
+   "app",
+   "shipment",
+   "confirm",
+   "download",
+   "service",
+   "incoming",
+   "documents",
+   "security",
+   "reserved"
+  ],
+  "most_normal_words": [
+   "the",
+   "for",
+   "of",
+   "on",
+   "date",
+   "at",
+   "list",
+   "to",
+   "thanks",
+   "and",
+   "me",
+   "is",
+   "that",
+   "cc",
+   "from",
+   "original",
+   "in",
+   "as",
+   "call",
+   "group",
+   "see",
+   "mailing",
+   "up",
+   "questions",
+   "it"
+  ]
+ }
+}

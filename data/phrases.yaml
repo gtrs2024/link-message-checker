@@ -1,0 +1,72 @@
+# Wording that often appears in phishing messages, in English and Hindi.
+# Each entry is a regular expression, matched without regard to upper case.
+# Edit freely, then run the tests.
+urgency:
+  weight: 0.25
+  en:
+    - '\b(urgent(ly)?|immediate(ly)? (action|attention|response)|act now|right away|as soon as possible)\b'
+    - '\b(within|in the next|in) (the next )?\d{1,3} ?(hours?|hrs?|minutes?|mins?|days?)\b'
+    - '\b(final|last) (notice|warning|reminder|chance)\b'
+    - '\bexpir(es?|ing) (today|soon|tonight|in \d+)\b'
+    - '\bbefore (it is|it''s) too late\b'
+    - '\blimited (time|period)\b'
+  hi:
+    - 'तुरंत|तत्काल|जल्द से जल्द|अभी (करें|क्लिक|कॉल)|फौरन|शीघ्र'
+    - '\d+ ?(घंटे|घंटों|मिनट|दिन|दिनों) (के अंदर|के भीतर|में)'
+    - 'अंतिम (सूचना|चेतावनी|मौका)|आखिरी (मौका|चेतावनी)|आज ही'
+threat:
+  weight: 0.35
+  en:
+    - '\b(account|card|access|service|profile|mailbox|number|sim|connection|wallet)\b.{0,60}\b(suspend(ed)?|block(ed)?|lock(ed)?|deactivat(ed|ion)?|disabled?|terminat(ed|ion)?|clos(ed|ure)|restrict(ed)?|limited|disconnected)\b'
+    - '\b(legal action|arrest( warrant)?|police (case|complaint)|court notice|penalty|prosecut(ed|ion)|digital arrest)\b'
+    - '\b(unusual|suspicious|unauthori[sz]ed|unrecogni[sz]ed) (activity|sign.?in|log.?in|transaction|access|attempt)\b'
+    - '\b(will be|has been|have been) (permanently )?(suspended|blocked|deleted|closed|terminated|deactivated)\b'
+    - '\b(recorded|hacked|infected) (your|you)\b.{0,80}\b(bitcoin|btc|webcam|video)\b'
+  hi:
+    - '(खाता|अकाउंट|एकाउंट|कार्ड|सिम|सेवा|नंबर|कनेक्शन|बिजली).{0,60}(बंद|ब्लॉक|निलंबित|सस्पेंड|कट|काट|निष्क्रिय)'
+    - 'कानूनी कार्र?वाई|गिरफ्तार|पुलिस (केस|शिकायत)|जुर्माना|वारंट|डिजिटल अरेस्ट'
+    - 'संदिग्ध (गतिविधि|लेनदेन|लॉगिन)|अनधिकृत'
+prize:
+  weight: 0.35
+  en:
+    - '\b(congratulations|you (have |''ve )?(won|been selected|been chosen)|lucky (winner|draw)|lottery|jackpot|kbc)\b'
+    - '\b(claim|collect|receive) (your|the) (prize|reward|gift|refund|cash ?back|winnings|bonus|parcel)\b'
+    - '\b(free|exclusive) (gift|iphone|voucher|gift ?card)\b'
+    - '\bget rich\b|\bearn\b.{0,30}\b(from home|daily|per day)\b'
+    - '\b\d{1,2} ?(%|percent) (off|discount) on your\b.{0,30}\b(electricity|water|gas|mobile|phone) bill\b'
+    - '\b(inheritance|next of kin|million (dollars|usd|pounds|euros)|unclaimed (funds?|money))\b'
+    - '\b(earn|make) (up to )?(rs\.?|inr|₹|\$|usd) ?[\d,]+ (daily|per day|a day|every day|weekly|from home)\b'
+  hi:
+    - 'बधाई|लॉटरी|इनाम|लकी ड्रॉ|जीत(ा|े|ी)? (है|हैं|चुके)|जैकपॉट|विजेता|पुरस्कार'
+    - 'मुफ्त|मुफ़्त|फ्री (गिफ्ट|रिचार्ज)|कैशबैक|(घर बैठे|रोज(ाना)?|रोज़(ाना)?).{0,30}कमा'
+credentials:
+  weight: 0.5
+  unless: '\b(never|do not|don''t|not to|not|nobody|will not|won''t|avoid|without)\b[^.!?\n]{0,60}$'
+  unless_after: '^[^.!?।\n]{0,60}(न करें|ना करें|नहीं करें|न बताएं|ना बताएं|न बताएँ|न दें|मत (करें|बताएं|दें)|नहीं (मांगता|मांगते|पूछता|पूछते))'
+  en:
+    - '\b(confirm|verify|update|enter|provide|send|share|submit|validate|reply with|tell us|give)\b.{0,50}\b(password|passcode|pin|otp|one.?time (password|code|pin)|cvv|card (number|details)|user ?(name|id)|log.?in (details|information)|credentials|account (number|details|information)|aadhaar|pan (card|number)|social security)\b'
+    - '\b(verify|confirm|validate|update|restore|unlock|re-?activate) (your|the) (account|identity|information|details|e?-?mail(box)?|billing|payment|profile|kyc|wallet|card)\b'
+    - '\b(complete|update|pending|re-?)\s*(your )?e?-?kyc\b|\bkyc (update|verification|expired?|pending)\b'
+    - '\b(click|tap|log ?in|sign ?in)\b.{0,40}\b(to (verify|confirm|update|restore|unlock|avoid|keep|continue|review)|below to)\b'
+  hi:
+    - '(पासवर्ड|पिन|ओटीपी|otp|pin|cvv|सीवीवी|कार्ड नंबर|आधार|पैन|खाता संख्या|यूपीआई|upi).{0,50}(बताएं|बताएँ|बताइए|भेजें|भेजिए|साझा करें|शेयर करें|दर्ज करें|डालें|दें|अपडेट|सत्यापित)'
+    - '(केवाईसी|के\.?वाई\.?सी|kyc).{0,40}(अपडेट|पूरा|पूरी|सत्यापित|समाप्त|लंबित|करें|कराएं)'
+    - '(खाता|खाते|अकाउंट|पहचान|जानकारी|विवरण).{0,30}(सत्यापित|अपडेट|वेरिफाई|पुष्टि) कर'
+    - '(लिंक|नीचे).{0,25}(क्लिक|टैप|दबाएं|दबाएँ)'
+payment:
+  weight: 0.35
+  en:
+    - '\b(wire transfer|gift ?cards?|bitcoin|western union|moneygram|crypto(currency)? wallet)\b'
+    - '\b(pay|send|transfer|deposit)\b.{0,40}\b(fee|charge|fine|customs|duty|tax|deposit|advance|processing)\b'
+    - '\b(outstanding|overdue|unpaid|pending) (invoice|payment|balance|bill|amount|dues|challan)\b'
+    - '\b(change of|new|updated) bank (account|details)\b'
+    - '\b(scan|approve|accept)\b.{0,30}\b(qr|upi|collect) ?(code|request)?\b.{0,40}\b(receive|refund|get)\b'
+  hi:
+    - '(शुल्क|फीस|चार्ज|जुर्माना|टैक्स|कस्टम|एडवांस|राशि|रुपये|रुपए|₹).{0,40}(भेजें|भुगतान करें|जमा करें|ट्रांसफर|चुकाएं)'
+    - '(बकाया|लंबित) (बिल|भुगतान|राशि|चालान)|(बिजली|गैस) (का )?बिल.{0,40}(बकाया|अपडेट|जमा)'
+greeting:
+  weight: 0.12
+  en:
+    - '\bdear (valued |esteemed )?(customer|user|client|member|account ?holder|sir/madam|email user|beneficiary|winner)\b'
+  hi:
+    - '(प्रिय|सम्मानित) (ग्राहक|उपभोक्ता|यूजर|उपयोगकर्ता|खाताधारक|सदस्य)'
