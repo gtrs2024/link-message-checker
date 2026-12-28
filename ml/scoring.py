@@ -25,9 +25,7 @@ def _score(job):
 
 
 def probabilities(X: np.ndarray) -> np.ndarray:
-    forest = load_model()["forest"]
-    forest.n_jobs = 6
-    return forest.predict_proba(X)[:, 1]
+    return load_model().probability(X)
 
 
 def scores(urls: list[str], p: np.ndarray, points=None) -> np.ndarray:

@@ -150,7 +150,7 @@ finding:
   link_shortened: "A shortened link hides where it goes."
   links_match: "Link text and destinations don't contradict each other."
   no_links: "The message has no links."
-  links_over_limit: "Only the first {checked} of {total} links were checked."
+  links_over_limit: "There are {total} links. We fully checked the {checked} that looked riskiest."
   file_hidden_characters: "{file}: the name contains invisible characters that can disguise its type."
   file_double_extension: "{file}: it looks like a {first} file but is really a {last} file."
   file_dangerous: "{file}: {ending} files can run commands on your device."
@@ -160,6 +160,7 @@ finding:
   file_web_page: "{file}: this is a web page. Phishing often uses attached pages as fake sign-in forms."
   file_archive: "{file}: this is an archive. We don't unpack it, so we can't see what is inside."
   file_clear: "{file}: nothing unusual in its name or type. We didn't look inside."
+  text_cut: "The message is very long, so only the first part was read. Phishing links can hide further down."
   too_many_parts: "The email has too many parts, so some were not read."
   official_note: "The official site is {official}."
 clicked:

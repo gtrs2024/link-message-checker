@@ -77,6 +77,18 @@ def check_lists(url: ParsedURL) -> tuple[list[Finding], list[str]]:
     return out, asked
 
 
+def on_a_list(url: ParsedURL) -> bool:
+    """Our own copies only. A missing list counts as "no" here, because this is
+    used to choose which links to check fully, not to give a result."""
+    for name in blocklists.enabled():
+        try:
+            if blocklists.is_listed(name, url):
+                return True
+        except RuntimeError:
+            pass
+    return False
+
+
 def check_domain(url: ParsedURL, lookups: bool = True) -> DomainResult:
     """`lookups=False` runs only the parts that need no outside answer (tuning)."""
     result = DomainResult(None)

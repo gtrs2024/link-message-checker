@@ -6,14 +6,13 @@ text only: it is never rendered, and nothing it points to is loaded.
 from __future__ import annotations
 
 import re
-import warnings
+import time
 from dataclasses import dataclass, field
 from email import message_from_bytes, policy
 from email.utils import getaddresses
 from functools import lru_cache
 from html.parser import HTMLParser
 
-import joblib
 import yaml
 
 from .attachments import check_attachment
@@ -21,6 +20,7 @@ from .brands import brands, check_brands, is_official, owner
 from .calibration import stretch
 from .email_text import language, normalise
 from .finding import CLEAR, FAILED, FOUND, SKIPPED, Finding, combine
+from .small_models import EmailWords
 from .url_check import MODELS, is_shortener
 from .url_features import DATA
 from .urltools import INVISIBLE, BadURL, ParsedURL, defang_host, find_urls, parse
@@ -38,6 +38,8 @@ class ReadEmail:
     auth_results: str = ""
     attachments: list[tuple[str, bytes]] = field(default_factory=list)
     too_many_parts: bool = False
+    other_text: str = ""       # the plain version, when there is also an HTML one
+    cut: bool = False          # too long to read completely
 
 
 class _HTMLText(HTMLParser):
@@ -81,11 +83,24 @@ class _HTMLText(HTMLParser):
                 self._label.append(data)
 
 
+# A "<" that meets another "<" before any ">" doesn't start a real tag. Python's
+# parser becomes extremely slow on thousands of these, so they are removed. Any
+# address among them stays in the text, where find_urls() still sees it.
+UNCLOSED = re.compile(r"<(?=[^<>]*(?:<|\Z))")
+PARSE_SECONDS = 2.0
+
+
 def html_to_text(html: str) -> tuple[str, list[tuple[str, str]]]:
-    reader = _HTMLText()
+    reader, end = _HTMLText(), time.monotonic() + PARSE_SECONDS
+    html = UNCLOSED.sub(" ", html[:MAX_TEXT])
     try:
-        reader.feed(html[:1_000_000])
-        reader.close()
+        for i in range(0, len(html), 8000):
+            reader.feed(html[i:i + 8000])
+            if time.monotonic() > end:          # whatever is left is still read as plain text
+                reader.text.append(html[i + 8000:])
+                break
+        else:
+            reader.close()
     except Exception:
         pass                                    # broken HTML: keep what was read
     reader._close()
@@ -106,7 +121,7 @@ def looks_like_source(text: str) -> bool:
 def read_email(data: str | bytes) -> ReadEmail:
     if isinstance(data, str):
         if not looks_like_source(data):
-            out = ReadEmail(text=data[:MAX_TEXT])
+            out = ReadEmail(text=data[:MAX_TEXT], cut=len(data) > MAX_TEXT)
             if re.search(r"<(a|html|body|div|table)\b", data, re.I):
                 out.text, out.links = html_to_text(data)
             return out
@@ -143,12 +158,18 @@ def read_email(data: str | bytes) -> ReadEmail:
         except Exception:
             body = (part.get_payload(decode=True) or b"").decode("utf-8", "replace")
         (web if kind == "text/html" else plain).append(str(body))
+    # People see the HTML version, so that is the main text. A harmless plain
+    # version beside it must not hide it, so both are checked.
+    seen = []
     for html in web:
         words, links = html_to_text(html)
         out.links += links
-        if not plain:
-            out.text += words
-    out.text = (out.headers.get("Subject", "") + "\n" + "\n".join(plain) + out.text)[:MAX_TEXT]
+        seen.append(words)
+        out.cut |= len(html) > MAX_TEXT
+    first, second = ("\n".join(seen), "\n".join(plain)) if web else ("\n".join(plain), "")
+    out.cut |= max(len(first), len(second)) > MAX_TEXT
+    out.text = (out.headers.get("Subject", "") + "\n" + first)[:MAX_TEXT]
+    out.other_text = second[:MAX_TEXT]
     return out
 
 
@@ -165,11 +186,13 @@ def phrases() -> dict:
 
 
 def check_words(text: str) -> list[Finding]:
-    text, out = INVISIBLE.sub("", text), []
+    # Nothing over 60 characters without a space is a word. Dropping such runs
+    # also stops input built to make the patterns slow.
+    text, out = re.sub(r"\S{60,}", " ", INVISIBLE.sub("", text)), []
     for name, group in phrases().items():
         for pattern in group["patterns"]:
             real = False
-            for m in list(pattern.finditer(text))[:20]:
+            for m in pattern.finditer(text):
                 # "Never share your OTP" is good advice, not a request.
                 before, after = text[max(0, m.start() - 80):m.start()], text[m.end():m.end() + 80]
                 advice = (group["unless"] and (group["unless"].search(before) or group["unless"].search(m.group()[:-3]))
@@ -184,9 +207,9 @@ def check_words(text: str) -> list[Finding]:
 
 
 @lru_cache(maxsize=1)
-def load_model():
-    path = MODELS / "email_model.joblib"
-    return joblib.load(path) if path.exists() else None
+def load_model() -> EmailWords | None:
+    path = MODELS / "email_model.json"
+    return EmailWords(path) if path.exists() else None
 
 
 # Below this, a text without email headers is probably an SMS or chat message.
@@ -200,10 +223,7 @@ def model_probability(text: str, is_email: bool = False) -> float | None:
     model = load_model()
     if model is None or len(text.split()) < (5 if is_email else MIN_WORDS):
         return None
-    words = normalise(text)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        return float(model["pipeline"].predict_proba([words])[0][1])
+    return model.probability(normalise(text))
 
 
 # --- headers -------------------------------------------------------------------
@@ -289,7 +309,7 @@ def check_link_text(links: list[tuple[str, str]]) -> list[Finding]:
 
 def all_links(mail: ReadEmail) -> list[ParsedURL]:
     out: dict[str, ParsedURL] = {}
-    for raw in [t for _, t in mail.links] + find_urls(mail.text):
+    for raw in [t for _, t in mail.links] + find_urls(mail.text) + find_urls(mail.other_text):
         try:
             url = parse(raw)
         except BadURL:
@@ -311,7 +331,7 @@ class EmailResult:
 def check_email(data: str | bytes) -> EmailResult:
     mail = read_email(data)
     lang = language(mail.text)
-    findings = check_words(mail.text)
+    findings = check_words(mail.text + "\n\n" + mail.other_text if mail.other_text else mail.text)
     probability = model_probability(mail.text, bool(mail.headers)) if lang == "en" else None
     level = stretch("email", probability) if probability is not None else 0.0
     if level >= 0.44:                           # enough on its own to reach "Suspicious"
@@ -335,6 +355,8 @@ def check_email(data: str | bytes) -> EmailResult:
         link_findings.append(Finding("links", "links_match" if links else "no_links", CLEAR if links else SKIPPED))
     files = [check_attachment(name, body) for name, body in mail.attachments]
     file_findings = [f for item in files for f in item["findings"]]
+    if mail.cut:
+        file_findings.append(Finding("wording", "text_cut", FAILED))
     if mail.too_many_parts:
         file_findings.append(Finding("attachment", "too_many_parts", FAILED))
     result = findings + headers + link_findings + file_findings

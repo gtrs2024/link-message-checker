@@ -17,7 +17,7 @@ from ..db import get_db
 from ..lookups import blocklists, cache
 from ..models import UsageCount, User, WrongResult
 from ..scan import model_version
-from ..security import decrypt, encrypt, hit
+from ..security import client_ip, decrypt, encrypt, hit
 from ..web import Problem, check_form, current_user, is_admin, page
 
 router = APIRouter()
@@ -55,7 +55,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
     lists = {n: blocklists.info(n) for n in blocklists.LISTS}
     return page(request, "admin.html", db, reports=db.scalars(select(WrongResult).order_by(WrongResult.reviewed, WrongResult.id.desc()).limit(200)).all(),
                 waiting=db.scalar(select(func.count()).select_from(WrongResult).where(WrongResult.reviewed.is_(False))),
-                health=cache.all_health(), usage=usage, kinds=kinds, version=model_version(), lists=lists, enabled=blocklists.enabled())
+                health=cache.all_health(), usage=usage, kinds=kinds, version=model_version(), lists=lists, address=client_ip(request), enabled=blocklists.enabled())
 
 
 @router.get("/admin/code.svg")

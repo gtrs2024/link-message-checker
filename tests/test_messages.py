@@ -116,3 +116,38 @@ def test_qr_codes():
         with pytest.raises(BadImage) as error:
             read_qr(data)
         assert error.value.code == code
+
+
+def test_a_harmless_plain_version_does_not_hide_the_html_one():
+    raw = b"""From: a@b.example
+Subject: Hi
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary=x
+
+--x
+Content-Type: text/plain
+
+Lunch at noon in the canteen, see you all there.
+--x
+Content-Type: text/html
+
+<p>Your account will be blocked. Verify your account and share the OTP.</p><a href="https://evil.example/x">Open</a>
+--x--
+"""
+    r = check_email(raw)
+    assert {"words_threat", "words_credentials"} <= codes(r) and [u.host for u in r.links] == ["evil.example"]
+
+
+def test_good_advice_cannot_be_repeated_to_hide_a_request():
+    assert "words_credentials" in codes(check_email("Never share your OTP. " * 40 + "\n\nNow please send the OTP to our agent."))
+
+
+def test_long_messages_are_marked_as_partly_read():
+    assert "text_cut" in codes(check_email("word " * 60_000))
+
+
+def test_the_riskiest_link_is_checked_even_when_it_comes_last(lists, registry):
+    from app import scan
+    many = " ".join(f"https://www.wikipedia.org/wiki/Page{i}" for i in range(40))
+    r = scan.scan_message(many + " and http://listed.example/login")
+    assert r["score"] >= 95 and r["partial"] and len(r["subject"]["links"]) == 10

@@ -11,8 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .checks import url_check
 from .checks.attachments import check_attachment
-from .checks.brands import is_official
-from .checks.domain_check import DomainResult, check_domain
+from .checks.brands import check_brands, is_official
+from .checks.domain_check import DomainResult, check_domain, on_a_list
 from .checks.email_check import EmailResult, check_email
 from .checks.finding import FAILED, FOUND, SKIPPED, Finding, combine
 from .checks.qr import BadImage, read_qr
@@ -33,7 +33,7 @@ class NothingToScan(ValueError):
 
 def model_version() -> str:
     model = url_check.load_model()
-    return model["version"] if model else "none"
+    return model.version if model else "none"
 
 
 def _one_url(url: ParsedURL) -> tuple[float | None, list[Finding], DomainResult]:
@@ -68,6 +68,11 @@ def scan_url(text: str) -> dict:
                    services=domain.services)
 
 
+def quick_look(url: ParsedURL) -> tuple[bool, float]:
+    value, _ = check_address(url, is_official(url))
+    return on_a_list(url), raw_score(value, combine(f.weight for f in check_brands(url)), None)
+
+
 def scan_message(data: str | bytes) -> dict:
     """Pasted text, raw source with headers, or the bytes of an .eml file."""
     if not data.strip():
@@ -79,7 +84,12 @@ def scan_message(data: str | bytes) -> dict:
 
 
 def _message_result(mail: EmailResult, short: bool) -> dict:
-    findings, links = list(mail.findings), mail.links[: get_settings().max_links_per_email]
+    limit = get_settings().max_links_per_email
+    findings, links = list(mail.findings), mail.links
+    if len(links) > limit:
+        # Look at every link offline first, so ten harmless links at the top
+        # can't push the real one out of the full check.
+        links = sorted(links, key=quick_look, reverse=True)[:limit]
     best_value, best, best_url, services = None, None, None, []
     best_findings: list[Finding] = []
     if links:

@@ -24,6 +24,10 @@
 <div class="scroll"><table><thead><tr><th scope="col">List</th><th scope="col">Switched on</th><th scope="col">Addresses</th><th scope="col">Domains</th><th scope="col">Updated</th></tr></thead>
 <tbody>{% for name, info in lists.items() %}<tr><th scope="row">{{ t('service.' + name) }}</th><td>{{ 'Yes' if name in enabled else 'No' }}</td>{% if info %}<td class="number">{{ info.links }}</td><td class="number">{{ info.domains }}</td><td class="keep">{{ info.updated[:16]|replace('T', ' ') }}</td>{% else %}<td colspan="3">Not downloaded</td>{% endif %}</tr>{% endfor %}</tbody></table></div>
 
+<h3>Your address as this site sees it</h3>
+<p><span class="address">{{ address }}</span></p>
+<p>Compare it with what a "what is my IP" page shows on the same connection. If they differ, the scan limits are shared by many visitors: change <code>CLIENT_IP_HEADER</code>. For IPv6, only the first half is shown.</p>
+
 <h2>Usage</h2>
 {% if usage %}<div class="scroll"><table>
 <thead><tr><th scope="col">Day</th>{% for k in kinds %}<th scope="col">{{ k|replace('_', ' ')|capitalize }}</th>{% endfor %}</tr></thead>

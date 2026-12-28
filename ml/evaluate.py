@@ -14,13 +14,13 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.base import clone
 
 from app.checks.brands import is_official
-from app.checks.email_check import check_words, load_model, model_probability, score_email
+from app.checks.email_check import check_words, model_probability, score_email
 from app.checks.urltools import parse
 
 from .scoring import probabilities, scores
+from .train import email_pipeline
 
 WORK, RAW, MODELS = Path("data/work"), Path("data/raw"), Path("models")
 
@@ -82,12 +82,13 @@ def emails() -> dict:
            "by_source": {k: share(s[(test.source == k).values]) for k in test.source.unique()}}
 
     # A harder test: train without one source of normal mail, then try that source.
-    pipe, train = load_model()["pipeline"], df[df.split.eq("train")]
+    train, words = df[df.split.eq("train")], json.loads((WORK / "email_words.json").read_text())
+    c = json.loads((MODELS / "training.json").read_text())["email"]["chosen"]["C"]
     limit = json.loads((MODELS / "risk.json").read_text())["points"]["email"][0]
     out["unseen_source"] = {}
     for source in ("enron", "spamassassin"):
         rest = train[train.source != source]
-        p = clone(pipe).fit(rest.text, rest.label).predict_proba(df.text[df.source.eq(source) & df.split.eq("test")])[:, 1]
+        p = email_pipeline(words, c).fit(rest.text, rest.label).predict_proba(df.text[df.source.eq(source) & df.split.eq("test")])[:, 1]
         out["unseen_source"][source] = share(p * 100, int(limit * 100))
     return out
 

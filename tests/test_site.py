@@ -218,3 +218,14 @@ def test_behind_a_proxy_only_the_last_hop_is_believed(settings):
     settings(trusted_proxies=1)
     r = Request({"type": "http", "headers": [(b"x-forwarded-for", b"1.1.1.1, 9.9.9.9")], "client": ("10.0.0.1", 1)})
     assert client_ip(r) == "9.9.9.9" and get_settings().trusted_proxies == 1
+
+
+def test_the_hosts_own_address_header_beats_a_faked_list(settings):
+    from starlette.requests import Request
+
+    from app.security import client_ip
+    sent = [(b"x-forwarded-for", b"6.6.6.6, 10.1.1.1"), (b"cf-connecting-ip", b"9.9.9.9")]
+    r = Request({"type": "http", "headers": sent, "client": ("10.0.0.1", 1)})
+    assert client_ip(r) == "10.0.0.1"                     # not set up: no header is believed
+    settings(client_ip_header="cf-connecting-ip")
+    assert client_ip(r) == "9.9.9.9"

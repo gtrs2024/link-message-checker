@@ -3,14 +3,12 @@ readable rules explain it."""
 from __future__ import annotations
 
 import re
-import warnings
 from functools import lru_cache
 from pathlib import Path
 
-import joblib
-
 from .calibration import stretch
 from .finding import CLEAR, FAILED, FOUND, Finding, combine
+from .small_models import LinkForest
 from .url_features import (CHEAP_ENDINGS, DATA, HOST_WORDS, PATH_WORDS, entropy, features, on_shared_host,
                            owner_domain, randomness)
 from .urltools import ParsedURL
@@ -19,14 +17,9 @@ MODELS = Path(__file__).resolve().parents[2] / "models"
 
 
 @lru_cache(maxsize=1)
-def load_model():
-    """The model file is ours, made by ml/train.py. Never load one from elsewhere."""
-    path = MODELS / "url_model.joblib"
-    if not path.exists():
-        return None
-    model = joblib.load(path)
-    model["forest"].n_jobs = 1
-    return model
+def load_model() -> LinkForest | None:
+    path = MODELS / "link_model.npz"
+    return LinkForest(path) if path.exists() else None
 
 
 @lru_cache(maxsize=1)
@@ -107,11 +100,7 @@ def rules(url: ParsedURL) -> list[Finding]:
 
 def model_probability(url: ParsedURL) -> float | None:
     model = load_model()
-    if model is None:
-        return None
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        return float(model["forest"].predict_proba([features(url)])[0][1])
+    return float(model.probability([features(url)])[0]) if model else None
 
 
 def check_address(url: ParsedURL, official: bool = False) -> tuple[float | None, list[Finding]]:

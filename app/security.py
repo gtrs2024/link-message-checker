@@ -154,9 +154,11 @@ def hash_key(key: str) -> str:
 def client_ip(request: Request) -> str:
     """The visitor's address. X-Forwarded-For is only believed as far as the
     number of proxies we know about, because visitors can fake the rest."""
-    hops = get_settings().trusted_proxies
+    hops, header = get_settings().trusted_proxies, get_settings().client_ip_header
     peer = request.client.host if request.client else "unknown"
-    if hops:
+    if header and request.headers.get(header):
+        peer = request.headers[header].strip()
+    elif hops:
         chain = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
         if len(chain) >= hops:
             peer = chain[-hops]

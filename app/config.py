@@ -22,13 +22,15 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{ROOT / 'local.db'}"
     public_url: str = "http://localhost:8000"
     contact: str = ""                         # shown on the Privacy page, e.g. an email address
-    trusted_proxies: int = 0                  # how many proxies sit in front (Render: 1)
+    # How to find the visitor's own address behind the host's proxies. A header is
+    # only believed if the host always overwrites it (Render: "cf-connecting-ip").
+    client_ip_header: str = ""
+    trusted_proxies: int = 0                  # or: how many proxies add to X-Forwarded-For
 
     # Outside lookups. Each one is off, or uses no key, until you set it up.
     rdap_enabled: bool = True
     safe_browsing_key: str = ""
-    phishtank_enabled: bool = False
-    phishtank_app_name: str = ""
+    phishtank_enabled: bool = True            # downloads their public list once a day, no key needed
     lookup_timeout: float = 4.0
 
     # Accounts (Google sign-in) and admin

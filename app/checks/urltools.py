@@ -193,7 +193,7 @@ TEXT_URL = re.compile(
     r"""(?ix)\b(?:
         h(?:tt|xx)ps?(?:://|\[:\]//|\[://\]) [^\s<>"'`{}|\\^]+
       | www\d{0,3}(?:\.|\[\.\]) [^\s<>"'`{}|\\^]+
-      | [a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])? (?:(?:\.|\[\.\])[a-z0-9\-]{1,63})*
+      | (?<![a-z0-9\-])[a-z0-9](?:[a-z0-9\-]{0,61}[a-z0-9])? (?:(?:\.|\[\.\])[a-z0-9\-]{1,63}){0,8}
         (?:\.|\[\.\])(?:com|net|org|in|co|info|xyz|top|online|site|shop|club|live|app|link|click|
            icu|vip|buzz|cc|ly|me|io|gd|gl|tk|ml|ga|cf|gq|ru|cn|bank|store|website|space|pro|biz|example)
         (?:/[^\s<>"'`{}|\\^]*|\b)
