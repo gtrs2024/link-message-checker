@@ -8,7 +8,7 @@ from pathlib import Path
 import httpx
 import pytest
 import qrcode
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 
 from app import scan
 from app.checks.urltools import defang, parse
@@ -198,7 +198,7 @@ def test_rule5_message_text_and_files_are_not_stored_logged_or_sent(client, netw
     with caplog.at_level(logging.DEBUG):
         pages = every_scan(client)
     with engine.connect() as db:
-        for (name,) in db.execute(text("SELECT name FROM sqlite_master WHERE type='table'")).all():
+        for name in inspect(engine).get_table_names():
             rows = str(db.execute(text(f'SELECT * FROM "{name}"')).all())
             assert SECRET not in rows and "token=abc" not in rows and "Dear customer" not in rows, name
     out = capfd.readouterr()

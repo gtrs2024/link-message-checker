@@ -29,6 +29,7 @@ scan:
   working: "Checking. This usually takes a few seconds."
   nothing_yet: "Your report will appear here."
 result:
+  gsb_link: "Read Google's advisory"
   title: "Report"
   score: "Risk score"
   of: "out of 100"
@@ -308,6 +309,7 @@ about:
     - "The email examples are old: ordinary mail from about 2000 to 2008, and phishing mostly from 2015 to 2022. When we left one company's mail out of training, {enron} of it was flagged by mistake, against {normal} normally. Email from a kind of sender the model hasn't seen may be flagged more often."
     - "Short messages (under 30 words) use word rules only, because the email model raised too many false alarms on them."
     - "Genuine links were sampled from public web pages, so a few may not really be genuine."
+  gsb_notice: "Google Safe Browsing isn't perfect either: Google can't guarantee that its information is complete and free of errors. Some risky sites may not be identified, and some genuine sites may be listed by mistake."
   data_title: "Where the data came from"
   col_source: "Source"
   col_used: "Used for"

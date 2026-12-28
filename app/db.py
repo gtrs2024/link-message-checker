@@ -23,8 +23,10 @@ def make_engine(url: str):
             conn.execute("PRAGMA foreign_keys=ON")
             conn.execute("PRAGMA journal_mode=WAL")
         return engine
-    # Free databases sleep, so check a connection before using it.
-    return create_engine(url, pool_size=3, max_overflow=2, pool_pre_ping=True, pool_recycle=240)
+    # Free databases sleep, so check a connection before using it. Prepared statements
+    # are off because they can fail behind a shared connection pooler.
+    return create_engine(url, pool_size=3, max_overflow=2, pool_pre_ping=True, pool_recycle=240,
+                         connect_args={"prepare_threshold": None})
 
 
 engine = make_engine(get_settings().sqlalchemy_url)

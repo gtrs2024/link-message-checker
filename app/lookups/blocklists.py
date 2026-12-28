@@ -216,4 +216,7 @@ if __name__ == "__main__":
     from ..db import create_tables
     create_tables()
     for list_name in enabled():
-        print(list_name, update(list_name))
+        try:
+            print(list_name, update(list_name))
+        except Exception as exc:                 # one list being down must not stop a deployment
+            print(list_name, "could not be downloaded:", exc or type(exc).__name__, "- the site will try again by itself")

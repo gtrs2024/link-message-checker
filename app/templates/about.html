@@ -50,7 +50,7 @@
 
 <h2>{{ t('about.limits_title') }}</h2>
 <ul>{% for line in t.get('about.limits') %}<li>{{ line.format(missed=(1 - m.links.recent_phishing.rate)|percent0, hindi=hi.true_positive if hi else '-', hindi_total=hi.phishing if hi else '-',
-  enron=m.emails.unseen_source.enron.rate|percent, normal=m.emails.by_source.enron.rate|percent) }}</li>{% endfor %}</ul>
+  enron=m.emails.unseen_source.enron.rate|percent, normal=m.emails.by_source.enron.rate|percent) }}</li>{% endfor %}{% if settings.safe_browsing_key %}<li>{{ t('about.gsb_notice') }}</li>{% endif %}</ul>
 {% endif %}
 
 <h2>{{ t('about.data_title') }}</h2>

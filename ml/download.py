@@ -2,6 +2,7 @@
 
 Run:  python -m ml.download            (everything)
       python -m ml.download tranco     (one source)
+      python -m ml.download --again    (fresh copies; add a name for just one)
 
 Only the fixed addresses below are contacted. Links found *inside* the
 datasets are treated as plain text and are never opened.
@@ -46,7 +47,7 @@ def tls() -> ssl.SSLContext:
 def fetch(name: str) -> str:
     filename, url = SOURCES[name]
     target = RAW / filename
-    if target.exists():
+    if target.exists() and "--again" not in sys.argv:
         return f"{name}: already here ({target.stat().st_size / 1e6:.1f} MB)"
     part = target.with_suffix(target.suffix + ".part")
     digest = hashlib.sha256()
@@ -60,7 +61,17 @@ def fetch(name: str) -> str:
     (RAW / f"{name}.source.json").write_text(json.dumps({
         "name": name, "url": url, "bytes": size, "sha256": digest.hexdigest(),
         "downloaded": dt.date.today().isoformat()}, indent=1))
+    if name == "rdap":
+        save_registries(target)
     return f"{name}: {size / 1e6:.1f} MB"
+
+
+def save_registries(path: Path) -> None:
+    """IANA's list of registry servers, one per ending. The site contacts only these."""
+    servers = {ending: next(u for u in urls if u.startswith("https://"))
+               for endings, urls in json.loads(path.read_text())["services"] if any(u.startswith("https://") for u in urls)
+               for ending in endings}
+    Path("data/rdap_servers.json").write_text(json.dumps(servers, indent=0, sort_keys=True))
 
 
 def main() -> None:
@@ -74,7 +85,7 @@ def main() -> None:
 
     with ThreadPoolExecutor(4) as pool:
         lines = []
-        for line in pool.map(safe, sys.argv[1:] or list(SOURCES)):
+        for line in pool.map(safe, [a for a in sys.argv[1:] if a != "--again"] or list(SOURCES)):
             print(line, flush=True)
             lines.append(line)
     if any("FAILED" in line for line in lines):

@@ -131,3 +131,16 @@ def test_safe_browsing_failure_is_reported_as_such(network, settings, registry, 
     network.answers["safebrowsing.googleapis.com"] = lambda r: httpx.Response(403)
     r = scan.scan_url("https://some-shop.com/")
     assert r["partial"] and any(x["code"] == "list_failed" and x["params"]["list"] == "safe_browsing" for x in r["rows"])
+
+
+def test_googles_required_credit_and_notice(client, network, settings, registry, lists):
+    notice, advisory = "Safe Browsing isn", "https://developers.google.com/safe-browsing/v4/advisory"
+    form = {"data": {"text": "https://bad-shop.com/login"}, "headers": {"Origin": "http://testserver"}}
+    assert notice not in client.get("/about").text and advisory not in client.post("/check", **form).text
+    settings(safe_browsing_key="k")
+    assert notice in client.get("/about").text
+    full = hashlib.sha256(b"bad-shop.com/").digest()
+    body = {"fullHashes": [{"fullHash": base64.b64encode(full).decode(), "fullHashDetails": [{"threatType": "SOCIAL_ENGINEERING"}]}], "cacheDuration": "300s"}
+    network.answers["safebrowsing.googleapis.com"] = lambda r: httpx.Response(200, json=body)
+    page = client.post("/check", **form).text
+    assert "Advisory provided by Google" in page and advisory in page

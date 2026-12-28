@@ -31,7 +31,7 @@
   <thead><tr><th scope="col">{{ t('result.col_check') }}</th><th scope="col">{{ t('result.col_found') }}</th><th scope="col">{{ t('result.col_effect') }}</th></tr></thead>
   <tbody>
   {% for row in r.rows if row.status in ('found', 'clear') %}
-  <tr><th scope="row">{{ t('check.' + row.check) }}</th><td>{{ t.finding(row) }}</td><td class="effect {{ row.effect }}"><span class="narrow">{{ t('result.col_effect') }}: </span>{{ t('effect.' + row.effect) }}</td></tr>
+  <tr><th scope="row">{{ t('check.' + row.check) }}</th><td>{{ t.finding(row) }}{% if row.code == 'listed_safe_browsing' %} <a href="https://developers.google.com/safe-browsing/v4/advisory" rel="noreferrer">{{ t('result.gsb_link') }}</a>{% endif %}</td><td class="effect {{ row.effect }}"><span class="narrow">{{ t('result.col_effect') }}: </span>{{ t('effect.' + row.effect) }}</td></tr>
   {% endfor %}
   </tbody>
 </table>

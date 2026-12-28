@@ -11,7 +11,7 @@ from pathlib import Path
 FOLDER = Path(tempfile.mkdtemp(prefix="checker-tests-"))
 os.environ.update(
     ENVIRONMENT="development", SECRET_KEY="test-secret-key-that-is-long-enough-123", PUBLIC_URL="http://testserver",
-    DATABASE_URL=f"sqlite:///{FOLDER / 'test.db'}", SAFE_BROWSING_KEY="", PHISHTANK_ENABLED="false", RDAP_ENABLED="true",
+    DATABASE_URL=os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{FOLDER / 'test.db'}", SAFE_BROWSING_KEY="", PHISHTANK_ENABLED="false", RDAP_ENABLED="true",
     GOOGLE_CLIENT_ID="", GOOGLE_CLIENT_SECRET="", ADMIN_EMAILS="", GMAIL_ENABLED="false", TRUSTED_PROXIES="0", CLIENT_IP_HEADER="")
 
 import httpx  # noqa: E402
