@@ -5,6 +5,7 @@ import datetime as dt
 import json
 
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 
 from ..db import session
 from ..models import LookupCache, LookupHealth, now
@@ -17,8 +18,11 @@ def get(key: str):
 
 
 def put(key: str, value, seconds: int) -> None:
-    with session() as db:
-        db.merge(LookupCache(key=key[:300], value=json.dumps(value), expires=now() + dt.timedelta(seconds=seconds)))
+    try:
+        with session() as db:
+            db.merge(LookupCache(key=key[:300], value=json.dumps(value), expires=now() + dt.timedelta(seconds=seconds)))
+    except IntegrityError:
+        pass            # another check saved an answer for the same domain a moment earlier
 
 
 def health(service: str, error: str = "") -> None:

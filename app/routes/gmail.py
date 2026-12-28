@@ -1,5 +1,5 @@
 """Read-only Gmail connection. Off until GMAIL_ENABLED=true, which should wait
-for Google's approval (see LAUNCH.md).
+for Google's approval (see README.md).
 
 The user picks messages. We read only those, scan them in memory and forget
 them. The access token is encrypted, lasts about an hour, and we never ask for

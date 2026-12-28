@@ -106,11 +106,11 @@ def check_message(body: CheckMessage, request: Request, db: Session = Depends(ge
 @router.get("/api-docs", response_class=HTMLResponse, include_in_schema=False)
 def docs(request: Request, db: Session = Depends(get_db)):
     # A real answer, worked out here from the address alone, so the example can't go out of date.
-    from ..web import language
+    from ..web import translator
     url = parse("https://mybannk-login.example/verify")
     value, findings = check_address(url)
     risk = decide(value, None, None, any_failed=True)
     result = public({"kind": "url", "score": risk.score, "label": risk.label, "advice": risk.label, "partial": True, "services": [], "model": scan.model_version(),
-                     "rows": [f.public() for f in findings][:2], "subject": {"url": defang(url)}}, language(request))
+                     "rows": [f.public() for f in findings][:2], "subject": {"url": defang(url)}}, translator(request).lang)
     sample = json.dumps({"results": [result.model_dump()]}, indent=2, ensure_ascii=False)
     return page(request, "api.html", db, sample=sample)

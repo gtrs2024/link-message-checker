@@ -17,7 +17,7 @@ from .checks.email_check import EmailResult, check_email
 from .checks.finding import FAILED, FOUND, SKIPPED, Finding, combine
 from .checks.qr import BadImage, read_qr
 from .checks.url_check import check_address
-from .checks.urltools import BadURL, ParsedURL, defang, defanged_domain, parse
+from .checks.urltools import BadURL, ParsedURL, defang, defang_parts, defanged_domain, parse
 from .config import get_settings
 from .risk import decide, raw_score
 
@@ -57,7 +57,7 @@ def _result(kind: str, findings: list[Finding], *, url=None, domain: DomainResul
 
 
 def _url_subject(url: ParsedURL) -> dict:
-    return {"url": defang(url), "url_short": defang(url, keep_query=False), "domain": defanged_domain(url)}
+    return {"url": defang(url), "url_short": defang(url, keep_query=False), "domain": defanged_domain(url), "parts": defang_parts(url)}
 
 
 def scan_url(text: str) -> dict:
@@ -150,7 +150,9 @@ def scan_bulk(items: list[str]) -> list[dict]:
     """Up to 50 addresses. A line that can't be read becomes a row, not an error."""
     def one(text: str) -> dict:
         try:
-            return scan_url(text)
+            result = scan_url(text)
+            del result["subject"]["parts"]           # the list doesn't show them, so keep the page small
+            return result
         except BadURL as exc:
             return {"kind": "url", "error": exc.code, "subject": {"url": ""}}
     items = list(dict.fromkeys(items))[: get_settings().max_bulk]

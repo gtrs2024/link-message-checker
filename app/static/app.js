@@ -4,6 +4,7 @@
 (function () {
   const checker = document.getElementById("checker");
   document.documentElement.classList.add("script");
+
   if (!checker) return;
   const result = document.getElementById("result");
   const status = document.getElementById("status");
@@ -95,6 +96,20 @@
   /* ---- buttons inside the report ---- */
   result.addEventListener("click", (event) => {
     if (event.target.closest("[data-print]")) window.print();
+    const jump = event.target.closest("[data-jump]");
+    if (jump) {
+      event.preventDefault();
+      const place = document.getElementById(jump.hash.slice(1));
+      if (place.tagName === "DETAILS") place.open = true;
+      (place.querySelector("summary") || place).focus({ preventScroll: true });
+      place.scrollIntoView({ block: "start" });
+    }
+    const filter = event.target.closest("[data-filter]");
+    if (filter) {
+      const name = filter.dataset.filter;
+      result.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b === filter)));
+      result.querySelectorAll("tr[data-label]").forEach((row) => { row.hidden = name !== "all" && row.dataset.label !== name; });
+    }
     if (event.target.closest("[data-clear]")) {
       event.preventDefault();
       wipe();

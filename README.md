@@ -1,6 +1,6 @@
 # Link and message checker
 
-Paste a link, an email or a text message and get a phishing risk score from 0 to 100, with the reasons in plain words. No account is needed. It works in English and Hindi.
+Paste a link, an email or a text message and get a phishing risk score from 0 to 100, with the reasons in plain words. No account is needed. The site is in English. It can also read messages written in Hindi, with limited accuracy.
 
 It reads links as text and **never opens them**. It can miss things, so it never calls anything "safe".
 
@@ -38,12 +38,14 @@ The trained models are already in `models/`, so you don't need to train anything
 |---|---|
 | `app/checks/` | The checks. None of them uses the internet |
 | `app/lookups/` | The only code that contacts other services during a check, from a fixed list in `http.py` |
-| `app/routes/`, `templates/`, `static/`, `i18n/` | The website, in both languages |
+| `app/routes/`, `templates/`, `static/`, `i18n/` | The website. The Hindi text is kept for the API, and `SITE_LANGUAGE` in `app/web.py` can switch the site to it |
+| `app/anatomy.py` | The words for "The link, taken apart", the list filters and the bars. It re-tells what the checks found and never changes the score |
 | `app/report.py` | The PDF and CSV reports |
 | `data/` | Brand list, warning phrases, shorteners. All editable. Sources are in `data/SOURCES.md` |
 | `ml/` | Download, prepare, train, tune and measure |
 | `models/` | The trained models as plain tables, and `metrics.json` with the measured results |
 | `extension/` | The Chrome extension |
+| `samples/` | Harmless links, messages and files to try, with the result to expect |
 | `tests/` | Tests. `tests/safety/` has one or more for each safety rule |
 
 ## Settings
@@ -112,12 +114,35 @@ Wrong-result reports never change the model by themselves, because anyone can se
 
 ## Put it online
 
-Read `LAUNCH.md` first: it lists what must be settled before real people use the site. In short:
+The site runs on free plans at [Render](https://render.com) and [Neon](https://neon.com).
 
-1. Create a free PostgreSQL database at Neon, and copy its connection string.
-2. Put this project in a GitHub repository.
-3. On Render, choose **New > Blueprint**, pick the repository, and fill in the values it asks for. `render.yaml` holds the rest.
-4. Open the site, sign in, go to `/admin`, and follow the checks in `LAUNCH.md`.
+1. Create a free PostgreSQL project at Neon, in Singapore if offered, and copy its connection string.
+2. On Render, choose **New > Blueprint** and pick this repository. `render.yaml` holds the settings.
+3. Fill in `DATABASE_URL`, `PUBLIC_URL` and `CONTACT`. The other values can stay empty.
+4. Open the site, check a link and a message, and download a report.
+
+**Switched off until they have a key**
+
+| Feature | How to turn it on |
+|---|---|
+| Sign-in, history, API keys, admin | Create a "Web application" OAuth client in the Google Cloud console, with the redirect address `https://YOUR-SITE/sign-in/done`. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ADMIN_EMAILS` |
+| Google Safe Browsing | Enable the Safe Browsing API, create a key limited to it, and set `SAFE_BROWSING_KEY`. It is free for non-commercial use only |
+| Gmail | Public access needs Google's review and a yearly security assessment. Pasting the email does the same job |
+
+These three were tested only with stand-ins, not with the real services.
+
+After turning on sign-in, open `/admin` and compare "Your address as this site sees it" with a "what is my IP" page. If they differ, all visitors share one scan limit, and `CLIENT_IP_HEADER` needs changing.
+
+## Known limits
+
+- From the address alone, it misses about a third of recent phishing links (34% of 2,948). Blocklists and domain age help in real checks, but how much hasn't been measured.
+- It misses some names that copy a brand and add another word, such as `paytrn-refund` for Paytm.
+- It never sees the page itself, or where a shortened link leads.
+- Hindi email accuracy isn't measured, because no genuine data was found. On 22 Hindi scam text messages, the word rules caught none. In Indian English, they caught 10 of 24.
+- The email examples are old. Mail from a kind of sender the model hasn't seen may be flagged by mistake more often (8.0% in testing, against 1.3% normally).
+- It knows 78 brands. 14 of them have no confirmed main domain yet: see `data/brands.yaml`.
+- On Render's free plan the site sleeps after 15 idle minutes, and the next visitor waits about a minute.
+- PhishTank allows only a few downloads a day without a key. When its list is missing, results say that it couldn't be checked.
 
 ## Chrome extension
 

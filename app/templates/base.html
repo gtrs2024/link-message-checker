@@ -12,22 +12,20 @@
 <a class="skip" href="#main">{{ t('site.skip') }}</a>
 <header class="top">
   <div class="wrap">
-    <a class="name" href="/">{{ t('site.name') }}</a>
+    <a class="name" href="/"><span class="mark-dot" aria-hidden="true">[<b>.</b>]</span> {{ t('site.name') }}</a>
     <nav aria-label="{{ t('site.name') }}">
       <ul>
-        {% for url, key in [('/', 'scan'), ('/about', 'about'), ('/privacy', 'privacy'), ('/api-docs', 'api'), ('/account', 'account')] %}
+        {% for url, key in [('/', 'scan'), ('/about', 'about'), ('/privacy', 'privacy')] %}
         <li><a href="{{ url }}"{% if path == url %} aria-current="page"{% endif %}>{{ t('nav.' + key) }}</a></li>
         {% endfor %}
-        {% if user %}<li><a href="/history"{% if path == '/history' %} aria-current="page"{% endif %}>{{ t('nav.history') }}</a></li>{% endif %}
+        {% if user %}<li><a href="/account"{% if path == '/account' %} aria-current="page"{% endif %}>{{ t('nav.account') }}</a></li>
+        <li><a href="/history"{% if path == '/history' %} aria-current="page"{% endif %}>{{ t('nav.history') }}</a></li>{% endif %}
         {% if admin %}<li><a href="/admin"{% if path.startswith('/admin') %} aria-current="page"{% endif %}>{{ t('nav.admin') }}</a></li>{% endif %}
       </ul>
     </nav>
-    <p class="languages"><span class="sr">{{ t('site.language') }}:</span>
-      {% for code, label in languages.items() %}{% if code == lang %}<span lang="{{ code }}" aria-current="true">{{ label }}</span>{% else %}<a lang="{{ code }}" hreflang="{{ code }}" href="/language/{{ code }}?next={{ path|urlencode }}">{{ label }}</a>{% endif %}{% endfor %}
-    </p>
   </div>
 </header>
-<main id="main" class="wrap" tabindex="-1">
+<main id="main" class="wrap{% block kind %} text{% endblock %}" tabindex="-1">
 {% block main %}{% endblock %}
 </main>
 <footer class="wrap bottom">

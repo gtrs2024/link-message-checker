@@ -21,8 +21,8 @@ PAGES = ["/", "/about", "/privacy", "/api-docs", "/account", "/history", "/link"
 
 @pytest.mark.parametrize("path", PAGES)
 @pytest.mark.parametrize("lang", ["en", "hi"])
-def test_pages_open_in_both_languages(client, path, lang):
-    client.cookies.set("lang", lang)
+def test_pages_open_in_both_languages(client, path, lang, monkeypatch):
+    monkeypatch.setattr("app.web.SITE_LANGUAGE", lang)
     page = client.get(path)
     assert page.status_code == 200 and f'<html lang="{lang}">' in page.text
     assert page.headers["cache-control"] == "no-store"
@@ -49,10 +49,20 @@ def test_both_languages_use_the_same_blanks():
     assert {k: v for k, v in en.items() if hi[k] != v} == {}
 
 
-def test_language_link_cannot_send_people_elsewhere(client):
-    for bad in ("//evil.example", "https://evil.example", "/\\evil.example", "/a\nb"):
-        assert client.get("/language/hi", params={"next": bad}).headers["location"] == "/"
-    assert client.get("/language/hi", params={"next": "/about"}).headers["location"] == "/about"
+def test_the_site_is_in_english_whatever_the_browser_asks_for(client):
+    client.cookies.set("lang", "hi")                     # left over from when the site had a language link
+    page = client.get("/", headers={"Accept-Language": "hi-IN,hi;q=0.9"})
+    assert '<html lang="en">' in page.text and "हिन्दी" not in page.text
+    assert client.get("/language/hi").status_code == 404
+
+
+def test_the_menu_holds_only_what_a_visitor_can_use(client, login):
+    menu = client.get("/").text.split("<nav", 1)[1].split("</nav>", 1)[0]
+    assert re.findall(r'href="([^"]+)"', menu) == ["/", "/about", "/privacy"]
+    assert client.get("/api-docs").status_code == 200    # still there for anyone with the address
+    login()
+    menu = client.get("/").text.split("<nav", 1)[1].split("</nav>", 1)[0]
+    assert "/account" in menu and "/history" in menu     # so people can still sign out and delete their data
 
 
 def test_result_page_and_the_steps_after_a_click(client, lists, registry):

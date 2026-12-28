@@ -17,6 +17,6 @@
 {{ grid(t('privacy.kept_title'), ['col_what', 'col_long', 'col_why'], t.get('privacy.kept')) }}
 <p>{{ t('privacy.host') }}</p>
 <h2>{{ t('privacy.choices_title') }}</h2>
-<p>{{ t('privacy.choices') }}</p>
+{% if settings.accounts_enabled %}<p>{{ t('privacy.choices') }} <a href="/account">{{ t('nav.account') }}</a></p>{% endif %}
 <p>{% if settings.contact %}{{ t('privacy.contact', contact=settings.contact) }}{% else %}{{ t('privacy.contact_none') }}{% endif %}</p>
 {% endblock %}

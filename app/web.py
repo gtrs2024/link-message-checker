@@ -11,7 +11,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from .config import get_settings
-from .i18n import LANGUAGES, Translator
+from .i18n import Translator
 from .models import User, now
 
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")      # autoescape is on for .html
@@ -36,16 +36,11 @@ class Problem(Exception):
         self.code, self.status = code, status
 
 
-def language(request: Request) -> str:
-    chosen = request.cookies.get("lang", "")
-    if chosen in LANGUAGES:
-        return chosen
-    first = request.headers.get("accept-language", "").split(",")[0].lower()
-    return "hi" if first.startswith("hi") else "en"
+SITE_LANGUAGE = "en"          # the pages and the PDF. "hi" also works: the text is in i18n/hi.yaml
 
 
 def translator(request: Request) -> Translator:
-    return Translator(language(request))
+    return Translator(SITE_LANGUAGE)
 
 
 def current_user(request: Request, db: Session) -> User | None:
@@ -80,12 +75,12 @@ def check_form(request: Request, token: str) -> None:
 def page(request: Request, name: str, db: Session | None = None, status: int = 200, **context) -> HTMLResponse:
     t = translator(request)
     user = current_user(request, db) if db is not None else None
-    base = {"t": t, "lang": t.lang, "languages": LANGUAGES, "user": user, "admin": is_admin(user),
+    base = {"t": t, "lang": t.lang, "user": user, "admin": is_admin(user),
             "settings": get_settings(), "path": request.url.path,
             "form_token": form_token(request) if user else ""}
     response = templates.TemplateResponse(request, name, base | context, status_code=status)
     response.headers["Content-Language"] = t.lang
-    response.headers["Vary"] = "Cookie, Accept-Language"
+    response.headers["Vary"] = "Cookie"
     return response
 
 

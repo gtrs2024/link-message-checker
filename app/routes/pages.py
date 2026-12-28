@@ -7,20 +7,19 @@ import json
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, Response
 from sqlalchemy.orm import Session
 
-from .. import scan
+from .. import anatomy, scan
 from ..checks.brands import brands
 from ..checks.urltools import BadURL
 from ..config import get_settings
 from ..db import get_db
-from ..i18n import LANGUAGES
 from ..lookups import blocklists
 from ..models import History, WrongResult
 from ..report import bulk_summary, make_csv, make_pdf, subject_rows, when
 from ..security import allow_scan, hit, read_result, sign_result, visitor_id
-from ..web import Problem, count, current_user, language, page, translator
+from ..web import Problem, count, current_user, page, translator
 
 router = APIRouter()
 MODELS = Path(__file__).resolve().parents[2] / "models"
@@ -29,7 +28,7 @@ MODELS = Path(__file__).resolve().parents[2] / "models"
 @router.head("/")
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request, db: Session = Depends(get_db)):
-    return page(request, "scan.html", db, tab="text")
+    return page(request, "scan.html", db, tab="text", brand_count=len(brands()))
 
 
 def guard(request: Request, db: Session, cost: int = 1) -> None:
@@ -44,6 +43,7 @@ def show(request: Request, db: Session, results: list[dict], tab: str) -> HTMLRe
     t = translator(request)
     context = {"results": results, "r": results[0] if len(results) == 1 and "error" not in results[0] else None,
                "token": sign_result({"results": results}), "subject_rows": subject_rows, "when": when,
+               "anatomy": anatomy, "brand_count": len(brands()),
                "summary": bulk_summary(results, t) if len(results) != 1 or "error" in results[0] else "", "tab": tab}
     name = "_result.html" if request.headers.get("x-fragment") == "1" else "scan.html"
     return page(request, name, db, **context)
@@ -161,7 +161,7 @@ def download(request: Request, kind: str, token: str = Form(""), db: Session = D
     data = read_result(token)
     if data is None:
         raise Problem("expired", 410)
-    lang, results = language(request), data["results"]
+    lang, results = translator(request).lang, data["results"]
     body = make_pdf(results, lang) if kind == "pdf" else make_csv(results, lang)
     stamp = next((r["time"][:10] for r in results if "time" in r), "report")
     media = "application/pdf" if kind == "pdf" else "text/csv; charset=utf-8"
@@ -188,16 +188,6 @@ def wrong_result(request: Request, token: str = Form(""), verdict: str = Form(""
     return page(request, name, db, title=translator(request)("wrong.title"), message=translator(request)("wrong.thanks"))
 
 
-@router.get("/language/{code}")
-def set_language(code: str, next: str = "/"):
-    # Only our own pages: "//evil.example" and "/\evil.example" would leave the site.
-    safe = next if next.startswith("/") and not next.startswith(("//", "/\\")) and "\n" not in next else "/"
-    response = RedirectResponse(safe, 303)
-    if code in LANGUAGES:
-        response.set_cookie("lang", code, max_age=31536000, samesite="lax", httponly=True, secure=get_settings().production)
-    return response
-
-
 def metrics() -> dict | None:
     path = MODELS / "metrics.json"
     return json.loads(path.read_text()) if path.exists() else None
@@ -217,7 +207,7 @@ def privacy(request: Request, db: Session = Depends(get_db)):
 def from_extension(request: Request, db: Session = Depends(get_db)):
     """Opened by the browser extension. The link is after "#", so it never
     reaches the server until the page submits it like any other check."""
-    return page(request, "scan.html", db, tab="text", from_extension=True)
+    return page(request, "scan.html", db, tab="text", from_extension=True, brand_count=len(brands()))
 
 
 @router.head("/healthz")

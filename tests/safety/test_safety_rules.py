@@ -1,4 +1,4 @@
-"""One section for each safety rule in the brief. If one of these fails, don't publish."""
+"""One section for each safety rule. If one of these fails, don't publish."""
 import ast
 import io
 import logging

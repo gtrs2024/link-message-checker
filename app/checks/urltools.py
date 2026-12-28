@@ -169,18 +169,33 @@ def defang_host(host: str) -> str:
     return host.replace(".", "[.]").replace(":", "[:]")
 
 
+def defang_parts(url: ParsedURL, keep_query: bool = True, limit: int = 300) -> list[list[str]]:
+    """The same text as defang(), in pieces: [kind, text]. The kinds are scheme,
+    sub (before the registered domain), domain, port and page."""
+    rest = url.path + (f"?{url.query}" if keep_query and url.query else "")
+    rest = INVISIBLE.sub("", rest).replace("://", "[:]//").replace("www.", "www[.]")
+    rest = re.sub(r"(?<=\w)\.(?=\w)", "[.]", rest)
+    out = [["scheme", url.scheme.replace("tt", "xx") + "://"],
+           ["sub", defang_host(url.subdomain) + "[.]" if url.subdomain else ""],
+           ["domain", defang_host(url.registered_domain or url.host)],
+           ["port", f"[:]{url.port}" if url.port else ""], ["page", rest]]
+    left = limit - 1 if sum(len(text) for _, text in out) > limit else None
+    if left is not None:                         # cut the end off, and show that something is missing
+        for piece in out:
+            keep = piece[1][:left]
+            left -= len(keep)
+            piece[1] = keep
+        next(p for p in reversed(out) if p[1])[1] += "…"
+    return [p for p in out if p[1]]
+
+
 def defang(url: ParsedURL, keep_query: bool = True, limit: int = 300) -> str:
     """hxxps://mybannk-login[.]example/path - text that nothing will turn into a link.
 
     The username part is always dropped, because it exists to mislead.
     Non-ASCII hosts are shown in punycode, so lookalike letters can't hide.
     """
-    port = f"[:]{url.port}" if url.port else ""
-    rest = url.path + (f"?{url.query}" if keep_query and url.query else "")
-    rest = INVISIBLE.sub("", rest).replace("://", "[:]//").replace("www.", "www[.]")
-    rest = re.sub(r"(?<=\w)\.(?=\w)", "[.]", rest)
-    shown = f"{url.scheme.replace('tt', 'xx')}://{defang_host(url.host)}{port}{rest}"
-    return shown if len(shown) <= limit else shown[: limit - 1] + "…"
+    return "".join(text for _, text in defang_parts(url, keep_query, limit))
 
 
 def defanged_domain(url: ParsedURL) -> str:

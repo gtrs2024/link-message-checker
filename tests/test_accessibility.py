@@ -1,4 +1,4 @@
-"""Checks a machine can do. A person should still try a screen reader (see LAUNCH.md)."""
+"""Checks a machine can do. A person should still try a screen reader."""
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -6,7 +6,8 @@ from pathlib import Path
 import pytest
 
 CSS = (Path(__file__).resolve().parents[1] / "app/static/style.css").read_text()
-COLOURS = dict(re.findall(r"--([a-z-]+): (#[0-9a-f]{6});", CSS))
+PALETTES = {name: dict(re.findall(r"--([a-z-]+): (#[0-9a-f]{6});", CSS.split(start, 1)[1].split("}", 1)[0]))
+          for name, start in {"screen": "\n:root {", "print": "\n  :root {"}.items()}
 
 
 def contrast(a: str, b: str) -> float:
@@ -18,14 +19,29 @@ def contrast(a: str, b: str) -> float:
     return (hi + 0.05) / (lo + 0.05)
 
 
-@pytest.mark.parametrize("text", ["ink", "soft", "green", "green-dark", "red", "amber"])
-@pytest.mark.parametrize("paper", ["#fbfaf6", "#ffffff", "#eeede4"])
-def test_text_contrast_meets_wcag_aa(text, paper):
-    assert contrast(COLOURS[text], paper) >= 4.5
+@pytest.mark.parametrize("palette", PALETTES)
+def test_text_contrast_meets_wcag_aa(palette):
+    c = PALETTES[palette]
+    assert set(c) == set(PALETTES["screen"]), "the printed page needs every colour too"
+    for text in ("ink", "soft", "high", "warn"):
+        for paper in ("paper", "sheet"):
+            assert contrast(c[text], c[paper]) >= 4.5, (text, paper)
+    for text, paper in (("paper", "ink"), ("paper", "soft"), ("paper", "high"), ("ink", "track"), ("soft", "track")):
+        assert contrast(c[text], c[paper]) >= 4.5, f"button words: {text} on {paper}"
 
 
-def test_borders_of_form_fields_are_visible():
-    assert contrast(COLOURS["rule"], "#ffffff") >= 3 and contrast("#ffffff", COLOURS["green"]) >= 4.5
+@pytest.mark.parametrize("palette", PALETTES)
+def test_borders_and_drawings_are_visible(palette):
+    c = PALETTES[palette]
+    for part in ("rule", "calm", "warn", "high", "ink"):
+        for paper in ("paper", "sheet"):
+            assert contrast(c[part], c[paper]) >= 3, (part, paper)
+
+
+def test_every_colour_comes_from_a_palette():
+    rules = re.sub(r"(?s)\n(?:  )?:root \{.*?\}", "", CSS)
+    # The one exception: the authenticator QR code needs a white edge to scan.
+    assert re.findall(r"#[0-9a-fA-F]{3,8}\b(?=[;\s])", rules) == ["#ffffff"]
 
 
 class Page(HTMLParser):
@@ -64,7 +80,8 @@ def check(html):
         assert int(a.get("tabindex", 0)) <= 0
         for ref in ("aria-labelledby", "aria-describedby"):
             assert all(i in page.ids for i in a.get(ref, "").split()), a
-    assert ("html", {"lang": "en"}) in page.tags or ("html", {"lang": "hi"}) in page.tags
+    html_tag = dict(page.tags)["html"]
+    assert html_tag["lang"] in ("en", "hi")
 
 
 @pytest.mark.parametrize("path", ["/", "/about", "/privacy", "/api-docs", "/account", "/history"])

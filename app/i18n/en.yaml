@@ -1,14 +1,14 @@
-site: {name: "Link & Message Checker", tagline: "Phishing risk report", skip: "Skip to main content", language: "Language", footer: "A student project. It can miss things, so it never tells you a link is safe.", footer_help: "Lost money or shared details? In India, call 1930 or report at"}
+site: {name: "Link & Message Checker", tagline: "Phishing risk report", skip: "Skip to main content", footer: "Precaution: this checker can miss things. A low score doesn't prove that a link or message is genuine, so check the sender and the address yourself.", footer_help: "Never share an OTP, PIN or password with anyone. If you have been a victim of cyber fraud in India, report it immediately. Call the national helpline 1930 or file a complaint at"}
 nav: {scan: "Check", about: "How it works", privacy: "Privacy", api: "API", account: "Account", history: "History", admin: "Admin"}
 scan:
-  title: "Check a link or message"
+  title: "Read the link before you trust it"
   intro: "Paste something suspicious. You get a risk score from 0 to 100, the reasons for it, and what to do next. We never open the link."
   tabs: "What do you want to check?"
   tab_text: "Link or message"
   tab_file: "Upload a file"
   tab_qr: "QR code"
   tab_bulk: "Many links"
-  text_label: "Paste a link, an email or a text message"
+  text_label: "Paste a link, an email or a text message. We read it as text and never open it."
   text_hint: "For an email, you can also paste the full source with headers. That lets us check the sender."
   example: "Try an example"
   file_label: "Choose an .eml email file, or one attachment"
@@ -18,7 +18,7 @@ scan:
   bulk_label: "Paste up to 50 links, one on each line"
   bulk_file: "Or choose a CSV file"
   bulk_hint: "In a CSV, we read the column named \"url\", or the first column if there isn't one."
-  submit: "Check"
+  submit: "Check it"
   submit_file: "Check file"
   submit_qr: "Read and check"
   submit_bulk: "Check all"
@@ -28,7 +28,70 @@ scan:
   privacy_link: "What we contact and keep"
   working: "Checking. This usually takes a few seconds."
   nothing_yet: "Your report will appear here."
+home:
+  how_title: "How to read a link"
+  how_note: "An example with a made-up address"
+  bands_title: "What the score means"
+  checks_title: "What we check"
+  checks:
+    - ["Web address", "How it is built, compared with known phishing addresses."]
+    - ["Domain", "How new it is, whether it is on a blocklist, and whether it copies one of {brands} known brands."]
+    - ["Message", "Pressure, threats, prizes, and requests for a password, an OTP or a payment."]
+    - ["Files and QR codes", "What a file really is, and the link inside a QR code."]
+  parts:
+    - ["scheme", "hxxps://", "Encrypted", "Doesn't prove it's genuine", "plain"]
+    - ["sub", "mybank[.]", "Bait", "Anyone can put this name here", "warn"]
+    - ["domain", "kyc-update[.]example", "The real owner", "Read this part first. It decides who you are dealing with.", "high"]
+    - ["page", "/verify/otp", "Page", "Asks for a one-time code", "warn"]
+parts:
+  title: "The link, taken apart"
+  title_worst: "The riskiest link, taken apart"
+  not_opened: "Not opened. Shown as plain text."
+  https: "Encrypted"
+  https_note: "Doesn't prove it's genuine"
+  http: "Not encrypted"
+  http_note: "Others on the network could read it"
+  bait: "Bait"
+  bait_note: "Shows {brand}'s name. Anyone can put it here."
+  sub: "In front"
+  sub_note: "The owner can write anything here"
+  owner: "The real owner"
+  owner_note: "This name decides who you are dealing with."
+  number: "A bare number"
+  number_note: "There is no name to show who owns it."
+  shortener: "Link shortener"
+  shortener_note: "Hides where the link really goes."
+  shared: "Shared hosting"
+  shared_note: "Anyone can publish a page here."
+  listed: "On a blocklist."
+  not_brand: "Not {brand}'s site, as far as we know."
+  age_new: "Registered {days} days ago."
+  age_date: "Registered {date}."
+  age_reserved: "Reserved for examples. No real site can use it."
+  age_missing: "The registry has no record of it."
+  port: "Port"
+  port_note: "Unusual for a website"
+  page: "Page"
+  page_note: "The page it opens"
+  page_words: "Asks for account actions: {words}"
+  page_brand: "Mentions {brand}"
+  page_code: "Much of it is written in code"
+signs:
+  title: "What gave them away"
+  intro: "Signs found across {n} links. Some links showed more than one."
+  empty: "None of these links showed a warning sign."
+  pattern: "Looks like known phishing addresses"
+  brand: "Copies a known brand"
+  age: "Registered in the last year"
+  blocklist: "On a blocklist"
+  hidden: "Hidden destination"
+  odd: "Unusual address"
 result:
+  actions: "What to do with this report"
+  jump_clicked: "Already clicked it?"
+  jump_wrong: "Result looks wrong?"
+  filter_label: "Show"
+  filter: {all: "All", high: "High risk", suspicious: "Suspicious", none: "No strong signs", unknown: "Not enough information", error: "Couldn't read"}
   gsb_link: "Read Google's advisory"
   title: "Report"
   score: "Risk score"
@@ -362,7 +425,7 @@ privacy:
     - ["History: domain, score and date", "Until you turn it off or clear it", "Only if you turn it on"]
     - ["API keys, stored in scrambled form", "Until you delete them", "Only if you create one"]
     - ["Gmail access, encrypted", "Up to 1 hour", "Only if you connect it"]
-    - ["Cookies: your language, and your sign-in", "1 year, and 14 days", "To remember them. There are no tracking or advertising cookies."]
+    - ["Sign-in cookie", "14 days", "Only if you sign in. There are no other cookies."]
   host: "The company that hosts this site may keep its own short connection logs, which can include IP addresses."
   choices_title: "Your choices"
   choices: "On the Account page you can download your data, clear your history or delete your account. Deletion is immediate."

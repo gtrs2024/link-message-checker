@@ -21,8 +21,8 @@ from .i18n import Translator
 logging.getLogger("fontTools").setLevel(logging.ERROR)       # it comments on every font it trims
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 FONTS = Path(__file__).parent / "static" / "fonts"
-INK, GREY, GREEN, LINE = (26, 26, 24), (90, 90, 84), (24, 78, 56), (150, 150, 142)
-COLOURS = {"high": (155, 28, 28), "suspicious": (138, 82, 0), "none": GREEN, "unknown": GREY, "error": GREY}
+INK, GREY, LINE = (19, 22, 21), (85, 91, 88), (150, 150, 142)
+COLOURS = {"high": (179, 48, 26), "suspicious": (138, 84, 0), "none": INK, "unknown": GREY, "error": GREY}
 BREAKS = str.maketrans({c: c + "\u200b" for c in "/.-_?&=]"})     # lets long addresses wrap
 
 

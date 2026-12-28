@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% from "_parts.html" import link_parts, scale %}
+{% block kind %}{% endblock %}
 {% block main %}
+<div class="hero">
 <h1>{{ t('scan.title') }}</h1>
-<p class="intro">{{ t('scan.intro') }}</p>
-
 <div class="checker" id="checker" data-tab="{{ tab }}" data-offline="{{ t('error.offline') }}" data-cleared="{{ t('result.cleared') }}"
      {% if from_extension %}data-extension="1"{% endif %}>
   <div class="tabs" id="tabs" aria-label="{{ t('scan.tabs') }}">
@@ -13,10 +14,13 @@
 
   <form id="form-text" class="sheet" action="/check" method="post" autocomplete="off">
     <label for="text">{{ t('scan.text_label') }}</label>
-    <textarea id="text" name="text" rows="6" required maxlength="1000000" spellcheck="false" autocapitalize="off" autocorrect="off"
-              aria-describedby="text-hint"></textarea>
+    <div class="line">
+      <textarea id="text" name="text" rows="2" required maxlength="1000000" spellcheck="false" autocapitalize="off" autocorrect="off"
+                aria-describedby="text-hint"></textarea>
+      <button type="submit">{{ t('scan.submit') }}</button>
+    </div>
     <p class="hint" id="text-hint">{{ t('scan.text_hint') }}</p>
-    {{ actions('submit') }}
+    {{ note() }}
     <p class="after"><a href="/#text" id="example" data-text="Dear customer, your account will be blocked within 24 hours. Complete your KYC now at https://mybannk-login.example/kyc/verify and enter the OTP to avoid a penalty.">{{ t('scan.example') }}</a></p>
   </form>
 
@@ -44,13 +48,35 @@
   </form>
   <p class="working" id="working" hidden>{{ t('scan.working') }}</p>
 </div>
-
+</div>
 <p id="status" class="sr" role="status" aria-live="polite"></p>
-<div id="result" tabindex="-1">{% if results is defined %}{% include "_result.html" %}{% else %}<p class="empty">{{ t('scan.nothing_yet') }}</p>{% endif %}</div>
+<div id="result" tabindex="-1">{% if results is defined %}{% include "_result.html" %}{% else %}
+<section class="card empty" aria-labelledby="how-title">
+  <div class="apart">
+    <div class="card-head"><h2 id="how-title">{{ t('home.how_title') }}</h2><p>{{ t('home.how_note') }}</p></div>
+    {% set example = [] %}{% for kind, text, label, words, tone in t.get('home.parts') %}{{ example.append({'kind': kind, 'text': text, 'label': label, 'note': words, 'tone': tone}) or '' }}{% endfor %}
+    {{ link_parts(example, 'big') }}
+  </div>
+  <div class="split">
+    <div class="verdict">
+      <h2>{{ t('home.bands_title') }}</h2>
+      {{ scale() }}
+      <dl class="bands">{% for range, name in [('0–30', 'none'), ('31–60', 'suspicious'), ('61–100', 'high')] %}<div class="{{ name }}"><dt><span class="number">{{ range }}</span> <span class="label">{{ t('label.' + name) }}</span></dt><dd>{{ t('advice.' + name) }}</dd></div>{% endfor %}</dl>
+    </div>
+    <div class="findings">
+      <h2>{{ t('home.checks_title') }}</h2>
+      <table class="checks"><tbody>{% for name, words in t.get('home.checks') %}<tr><th scope="row">{{ name }}</th><td>{{ words.format(brands=brand_count) }}</td></tr>{% endfor %}</tbody></table>
+      <p><a href="/about">{{ t('nav.about') }}</a></p>
+    </div>
+  </div>
+</section>{% endif %}</div>
 {% endblock %}
 {% macro actions(label) %}
 <div class="actions">
   <button type="submit">{{ t('scan.' + label) }}</button>
-  <p class="note">{{ t('scan.privacy_keep') }}{{ t('scan.privacy_gsb' if settings.safe_browsing_key else 'scan.privacy') }}<a href="/privacy">{{ t('scan.privacy_link') }}</a></p>
+  {{ note() }}
 </div>
+{% endmacro %}
+{% macro note() %}
+  <p class="note">{{ t('scan.privacy_keep') }}{{ t('scan.privacy_gsb' if settings.safe_browsing_key else 'scan.privacy') }}<a href="/privacy">{{ t('scan.privacy_link') }}</a></p>
 {% endmacro %}

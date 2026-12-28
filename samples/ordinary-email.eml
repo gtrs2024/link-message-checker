@@ -1,0 +1,20 @@
+Authentication-Results: mx.college.example; spf=pass smtp.mailfrom=library@college.example; dkim=pass header.d=college.example; dmarc=pass header.from=college.example
+From: "College Library" <library@college.example>
+To: student@college.example
+Subject: Library hours during the winter break
+Date: Mon, 28 Dec 2026 10:00:00 +0530
+Message-ID: <2@college.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello Priya,
+
+The library will be open from 10 am to 4 pm between 29 December and 3 January.
+The reading room on the second floor stays closed for painting until Tuesday.
+Books borrowed this week can be returned after the break, and there is no fine
+for those days. The new timetable is on the notice board and at
+https://college.example/library/hours
+
+See you in January,
+Meera
+College Library

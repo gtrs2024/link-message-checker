@@ -1,81 +1,72 @@
+{% from "_parts.html" import link_parts, scale, meter %}
 <section class="report" aria-labelledby="report-title">
-<div class="report-head">
-  <h2 id="report-title">{% if r %}{{ t('result.title') }}{% else %}{{ t('result.bulk_title', n=results|length) }}{% endif %}</h2>
-  <p class="vanish">{{ t('result.vanish') }}</p>
-</div>
 {% if r %}
-<div class="verdict {{ r.label }}">
-  <p class="score"><span class="sr">{{ t('result.score') }}:</span> <strong>{{ r.score }}</strong> <span>{{ t('result.of') }}</span></p>
-  <div>
-    <p class="label">{{ t('label.' + r.label) }}</p>
-    <p>{{ t('advice.' + r.advice) }}</p>
+<h2 id="report-title" class="report-title">{{ t('result.title') }}</h2>
+{% set link = anatomy.explain(r, t) %}
+{% set sent = r.subject.url_short or r.subject.worst_url_short %}
+<div class="card">
+  <div class="apart">
+    {% if link %}
+    <div class="card-head"><h3>{{ t('parts.title_worst' if r.kind == 'email' else 'parts.title') }}</h3><p>{{ t('parts.not_opened') }}</p></div>
+    <p class="{{ 'address full' if link.cut else 'sr' }}">{{ link.full }}</p>
+    {{ link_parts(link.parts, link.size) }}
+    {% endif %}
+    {% set facts = subject_rows(r, t)|rejectattr(0, 'in', [t('result.subject_url'), t('result.subject_worst')] if link else [])|list %}
+    {% if facts %}<table class="facts">
+      <caption class="sr">{{ t('result.checked') }}</caption>
+      <tbody>{% for name, value in facts %}<tr><th scope="row">{{ name }}</th><td class="address">{{ value }}</td></tr>{% endfor %}</tbody>
+    </table>{% endif %}
   </div>
-  <svg class="scale" viewBox="0 0 400 34" aria-hidden="true" focusable="false">
-    <path class="ruler" d="M2 14H398M2 8V20M124.8 8V20M243.6 8V20M398 8V20"/>
-    <path class="pointer" transform="translate({{ (2 + r.score * 3.96)|round(1) }} 0)" d="M0 14L-5 3H5Z"/>
-    <text x="2" y="32">0</text><text x="124.8" y="32" text-anchor="middle">31</text><text x="243.6" y="32" text-anchor="middle">61</text><text x="398" y="32" text-anchor="end">100</text>
-  </svg>
+  <div class="split">
+    <div class="verdict {{ r.label }}">
+      <p class="score"><span class="sr">{{ t('result.score') }}:</span> <strong>{{ r.score }}</strong> <span>{{ t('result.of') }}</span></p>
+      <p class="label">{{ t('label.' + r.label) }}</p>
+      <p>{{ t('advice.' + r.advice) }}</p>
+      {{ scale(r.score) }}
+      <div class="after-report">
+        <form action="/report.pdf" method="post" class="download"><input type="hidden" name="token" value="{{ token }}"><button type="submit">{{ t('result.download') }}</button></form>
+        <a class="button plain" href="/" data-clear>{{ t('result.clear') }}</a>
+      </div>
+      <p class="message" id="download-problem" role="alert" hidden></p>
+      <p class="vanish">{{ t('result.vanish') }}</p>
+      <p class="jumps needs-script">
+        {% if r.label == 'high' %}<a href="#clicked" data-jump>{{ t('result.jump_clicked') }}</a>{% endif %}
+        {% if sent %}<a href="#wrong-box" data-jump>{{ t('result.jump_wrong') }}</a>{% endif %}
+        <button type="button" class="as-link" data-print>{{ t('result.print') }}</button>
+      </p>
+    </div>
+    <div class="findings">
+      <h3 class="sr">{{ t('result.table') }}</h3>
+      <table class="checks">
+        <thead><tr><th scope="col">{{ t('result.col_check') }}</th><th scope="col">{{ t('result.col_found') }}</th><th scope="col">{{ t('result.col_effect') }}</th></tr></thead>
+        <tbody>
+        {% for row in r.rows if row.status in ('found', 'clear') %}{% set again = loop.previtem is defined and loop.previtem.check == row.check %}
+        <tr{% if again %} class="again"{% endif %}><th scope="row"><span>{{ t('check.' + row.check) }}</span></th><td>{{ t.finding(row) }}{% if row.code == 'listed_safe_browsing' %} <a href="https://developers.google.com/safe-browsing/v4/advisory" rel="noreferrer">{{ t('result.gsb_link') }}</a>{% endif %}</td><td class="effect"><span class="narrow">{{ t('result.col_effect') }}: </span>{{ meter(row.effect, t) }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if r.partial %}<p class="partial">{{ t('result.partial') }}</p>{% endif %}
+    </div>
+  </div>
 </div>
-{% if r.partial %}<p class="partial">{{ t('result.partial') }}</p>{% endif %}
 
-<table class="facts">
-  <caption class="sr">{{ t('result.checked') }}</caption>
-  <tbody>
-  {% for name, value in subject_rows(r, t) %}<tr><th scope="row">{{ name }}</th><td class="address">{{ value }}</td></tr>{% endfor %}
-  <tr><th scope="row">{{ t('result.time') }}</th><td>{{ when(r) }}</td></tr>
-  </tbody>
-</table>
-
-<h3>{{ t('result.table') }}</h3>
-<table class="checks">
-  <thead><tr><th scope="col">{{ t('result.col_check') }}</th><th scope="col">{{ t('result.col_found') }}</th><th scope="col">{{ t('result.col_effect') }}</th></tr></thead>
-  <tbody>
-  {% for row in r.rows if row.status in ('found', 'clear') %}
-  <tr><th scope="row">{{ t('check.' + row.check) }}</th><td>{{ t.finding(row) }}{% if row.code == 'listed_safe_browsing' %} <a href="https://developers.google.com/safe-browsing/v4/advisory" rel="noreferrer">{{ t('result.gsb_link') }}</a>{% endif %}</td><td class="effect {{ row.effect }}"><span class="narrow">{{ t('result.col_effect') }}: </span>{{ t('effect.' + row.effect) }}</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
-
-<h3>{{ t('result.missing') }}</h3>
-{% set missing = r.rows|selectattr('status', 'in', ['failed', 'skipped'])|list %}
-{% if missing %}
-<dl class="missing">{% for row in missing %}<div><dt>{{ t('check.' + row.check) }}</dt><dd>{{ t.finding(row) }}</dd></div>{% endfor %}</dl>
-{% else %}<p>{{ t('result.missing_none') }}</p>{% endif %}
-<p>{{ t('result.can_miss') }}</p>
-<p>{{ t('result.services') }}: {% for s in r.services %}{{ t('service.' + s) }}{{ ', ' if not loop.last }}{% else %}{{ t('result.services_none') }}{% endfor %}<br>{{ t('result.model') }}: {{ r.model }}</p>
-
-{% if r.label == 'high' %}
-<section class="clicked" aria-labelledby="clicked-title">
-  <h3 id="clicked-title">{{ t('clicked.title') }}</h3>
-  <ol>{% for step in t.get('clicked.steps') %}<li>{{ step }}</li>{% endfor %}</ol>
-</section>
-{% endif %}
-{% else %}
-<p>{{ summary }}</p>
-<table class="checks bulk">
-  <thead><tr><th scope="col">{{ t('result.subject_url') }}</th><th scope="col">{{ t('result.score') }}</th><th scope="col">{{ t('result.bulk_detail') }}</th></tr></thead>
-  <tbody>
-  {% for x in results %}
-  <tr>{% if x.error is defined %}<td colspan="2">{{ t('label.error') }}</td><td>{{ t('error.' + x.error) }}</td>{% else %}
-    <th scope="row" class="address">{{ x.subject.url }}</th><td class="mark {{ x.label }}"><strong>{{ x.score }}</strong> {{ t('label.' + x.label) }}</td>
-    <td>{% for row in x.rows if row.status == 'found' %}{{ t.finding(row) }} {% else %}{{ t('advice.' + x.advice) }}{% endfor %}{% if x.partial %} {{ t('result.partial') }}{% endif %}</td>{% endif %}</tr>
-  {% endfor %}
-  </tbody>
-</table>
-<p>{{ t('result.can_miss') }}</p>
-{% endif %}
-
-<div class="after-report">
-  <form action="/report.pdf" method="post" class="download"><input type="hidden" name="token" value="{{ token }}"><button type="submit">{{ t('result.download') }}</button></form>
-  {% if not r %}<form action="/report.csv" method="post" class="download"><input type="hidden" name="token" value="{{ token }}"><button type="submit" class="plain">{{ t('result.download_csv') }}</button></form>{% endif %}
-  <button type="button" class="plain needs-script" data-print>{{ t('result.print') }}</button>
-  <a class="button plain" href="/" data-clear>{{ t('result.clear') }}</a>
+<div class="below">
+  {% if r.label == 'high' %}
+  <section class="clicked" id="clicked" tabindex="-1" aria-labelledby="clicked-title">
+    <h3 id="clicked-title">{{ t('clicked.title') }}</h3>
+    <ol>{% for step in t.get('clicked.steps') %}<li>{{ step }}</li>{% endfor %}</ol>
+  </section>
+  {% endif %}
+  <section>
+    <h3>{{ t('result.missing') }}</h3>
+    {% set missing = r.rows|selectattr('status', 'in', ['failed', 'skipped'])|list %}
+    {% if missing %}
+    <dl class="missing">{% for row in missing %}<div><dt>{{ t('check.' + row.check) }}</dt><dd>{{ t.finding(row) }}</dd></div>{% endfor %}</dl>
+    {% else %}<p>{{ t('result.missing_none') }}</p>{% endif %}
+  </section>
 </div>
-<p class="message" id="download-problem" role="alert" hidden></p>
-
-{% set sent = r and (r.subject.url_short or r.subject.worst_url_short) %}
 {% if sent %}
-<details class="wrong">
+<details class="wrong" id="wrong-box">
   <summary>{{ t('wrong.title') }}</summary>
   <form action="/wrong" method="post" id="wrong">
     <p>{{ t('wrong.intro') }}</p>
@@ -89,5 +80,45 @@
     <button type="submit" class="plain">{{ t('wrong.submit') }}</button>
   </form>
 </details>
+{% endif %}
+<p class="small-print">{{ t('result.can_miss') }}<br>{{ t('result.time') }}: {{ when(r) }}. {{ t('result.model') }}: {{ r.model }}.<br>{{ t('result.services') }}: {% for s in r.services %}{{ t('service.' + s) }}{{ ', ' if not loop.last }}{% else %}{{ t('result.services_none') }}{% endfor %}</p>
+
+{% else %}
+{% set gave = anatomy.signs(results, t) %}
+<div class="many">
+<div>
+  <div class="many-head">
+    <h2 id="report-title">{{ t('result.bulk_title', n=results|length) }}</h2>
+    <div class="filters needs-script" role="group" aria-label="{{ t('result.filter_label') }}">
+      {% for name, n in anatomy.filters(results) %}<button type="button" data-filter="{{ name }}" aria-pressed="{{ 'true' if name == 'all' else 'false' }}">{{ t('result.filter.' + name) }} {{ n }}</button>{% endfor %}
+    </div>
+  </div>
+  <p class="summary">{{ summary }}</p>
+  <table class="bulk">
+    <thead><tr><th scope="col">{{ t('result.subject_url') }}</th><th scope="col">{{ t('result.score') }}</th></tr></thead>
+    <tbody>
+    {% for x in results %}
+    <tr data-label="{{ x.label if x.error is not defined else 'error' }}">{% if x.error is defined %}<td colspan="2"><strong>{{ t('label.error') }}</strong><span class="reasons">{{ t('error.' + x.error) }}</span></td>{% else %}
+      <th scope="row"><span class="address">{{ x.subject.url }}</span><span class="reasons">{% for row in x.rows if row.status == 'found' %}{{ t.finding(row) }} {% else %}{{ t('advice.' + x.advice) }}{% endfor %}{% if x.partial %} {{ t('result.partial') }}{% endif %}</span></th>
+      <td class="points {{ x.label }}"><strong>{{ x.score }}</strong> <span>{{ t('label.' + x.label) }}</span></td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<aside aria-labelledby="signs-title">
+  <h2 id="signs-title">{{ t('signs.title') }}</h2>
+  {% if gave.rows %}<p>{{ t('signs.intro', n=gave.total) }}</p>
+  <ul class="signs">{% for s in gave.rows %}<li><span>{{ s.text }}</span> <strong>{{ s.count }}</strong><svg viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="track" width="100" height="4"/><rect class="bar" width="{{ s.width }}" height="4"/></svg></li>{% endfor %}</ul>
+  {% else %}<p>{{ t('signs.empty') }}</p>{% endif %}
+  <div class="after-report">
+    <form action="/report.pdf" method="post" class="download"><input type="hidden" name="token" value="{{ token }}"><button type="submit">{{ t('result.download') }}</button></form>
+    <form action="/report.csv" method="post" class="download"><input type="hidden" name="token" value="{{ token }}"><button type="submit" class="plain">{{ t('result.download_csv') }}</button></form>
+    <a class="button plain" href="/" data-clear>{{ t('result.clear') }}</a>
+    <button type="button" class="plain needs-script" data-print>{{ t('result.print') }}</button>
+  </div>
+  <p class="message" id="download-problem" role="alert" hidden></p>
+  <p class="vanish">{{ t('result.vanish') }} {{ t('result.can_miss') }}</p>
+</aside>
+</div>
 {% endif %}
 </section>

@@ -1,0 +1,12 @@
+{# Shared drawings: the link in parts, the 0-100 scale and the effect meter. #}
+{% macro link_parts(parts, size) %}
+<dl class="parts {{ size }}">{% for p in parts %}<div class="part {{ p.kind }} {{ p.tone }}"><dt><span class="piece" aria-hidden="true">{{ p.text }}</span><span class="part-label">{{ p.label }}</span></dt><dd>{{ p.note }}</dd></div>{% endfor %}</dl>
+{% endmacro %}
+{% macro scale(score=none) %}
+<svg class="scale" viewBox="0 0 400 42" aria-hidden="true" focusable="false">
+  {% if score is not none %}<path class="pointer" transform="translate({{ (score * 4)|round(1) }} 0)" d="M0 10L-6 1H6Z"/>{% endif %}
+  <rect class="calm" x="0" y="14" width="120.5" height="8"/><rect class="warn" x="123.5" y="14" width="117" height="8"/><rect class="high" x="243.5" y="14" width="156.5" height="8"/>
+  <text x="0" y="39">0–30</text><text x="123.5" y="39">31–60</text><text x="243.5" y="39">61–100</text>
+</svg>
+{% endmacro %}
+{% macro meter(effect, t) %}<span class="meter {{ effect }}" aria-hidden="true"><i></i><i></i><i></i></span> {{ t('effect.' + effect) }}{% endmacro %}
