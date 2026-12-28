@@ -25,7 +25,7 @@
 
 <h2>{{ t('about.score_title') }}</h2>
 <p>{{ t('about.score') }}</p>
-<table class="narrow-table"><tbody>{% for range, name in [('0–30', 0), ('31–60', 1), ('61–100', 2)] %}<tr><td class="keep">{{ range }}</td><td>{{ t.get('about.bands')[name] }}</td></tr>{% endfor %}</tbody></table>
+<table class="narrow-table"><tbody>{% for range, name in [('0–30', 'none'), ('31–60', 'suspicious'), ('61–100', 'high')] %}<tr><td class="keep">{{ range }}</td><td>{{ t('label.' + name) }}</td></tr>{% endfor %}</tbody></table>
 
 <h2>{{ t('about.accuracy_title') }}</h2>
 {% if not m %}<p class="message">{{ t('about.not_measured') }}</p>{% else %}

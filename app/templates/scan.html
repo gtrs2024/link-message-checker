@@ -51,6 +51,6 @@
 {% macro actions(label) %}
 <div class="actions">
   <button type="submit">{{ t('scan.' + label) }}</button>
-  <p class="note">{{ t('scan.privacy') }}<a href="/privacy">{{ t('scan.privacy_link') }}</a></p>
+  <p class="note">{{ t('scan.privacy_keep') }}{{ t('scan.privacy_gsb' if settings.safe_browsing_key else 'scan.privacy') }}<a href="/privacy">{{ t('scan.privacy_link') }}</a></p>
 </div>
 {% endmacro %}

@@ -329,8 +329,8 @@ def check_email(data: str | bytes) -> EmailResult:
     headers = check_headers(mail)
     links = all_links(mail)
     link_findings = check_link_text(mail.links)
-    if any(is_shortener(u) for u in links):
-        link_findings.append(Finding("links", "link_shortened", FOUND, 0.2))
+    if any(is_shortener(u) for u in links):        # no weight: the address check already counts it
+        link_findings.append(Finding("links", "link_shortened", FOUND))
     if not link_findings:
         link_findings.append(Finding("links", "links_match" if links else "no_links", CLEAR if links else SKIPPED))
     files = [check_attachment(name, body) for name, body in mail.attachments]

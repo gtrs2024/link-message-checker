@@ -26,6 +26,7 @@ router = APIRouter()
 MODELS = Path(__file__).resolve().parents[2] / "models"
 
 
+@router.head("/")
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request, db: Session = Depends(get_db)):
     return page(request, "scan.html", db, tab="text")
@@ -219,6 +220,7 @@ def from_extension(request: Request, db: Session = Depends(get_db)):
     return page(request, "scan.html", db, tab="text", from_extension=True)
 
 
+@router.head("/healthz")
 @router.get("/healthz")
 def healthz():
     return {"ok": True, "model": scan.model_version()}

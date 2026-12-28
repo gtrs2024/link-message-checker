@@ -39,6 +39,12 @@ def test_failures_never_look_good():
     assert decide(0.1, any_failed=True).partial
 
 
+def test_a_shortened_link_is_not_called_clean(lists, registry):
+    r = scan.scan_url("https://bit.ly/abc")
+    assert (r["label"], r["advice"], r["partial"]) == ("unknown", "hidden", False)
+    assert scan.scan_message("Hello, the class notes are here: https://bit.ly/abc")["advice"] == "hidden"
+
+
 def test_more_risk_never_lowers_the_score():
     steps = [i / 10 for i in range(11)]
     for other in steps:

@@ -20,6 +20,7 @@ class Brand:
     names: tuple[str, ...]
     official: frozenset[str]
     known: frozenset[str]
+    main: str                # the first official domain in the file, or "" if none was confirmed
 
 
 @lru_cache(maxsize=1)
@@ -29,7 +30,8 @@ def _file() -> dict:
 
 @lru_cache(maxsize=1)
 def brands() -> tuple[Brand, ...]:
-    return tuple(Brand(b["name"], b["group"], tuple(b["names"]), frozenset(b["official"]), frozenset(b.get("known") or []))
+    return tuple(Brand(b["name"], b["group"], tuple(b["names"]), frozenset(b["official"]), frozenset(b.get("known") or []),
+                       (b["official"] or [""])[0])
                  for b in _file()["brands"])
 
 
@@ -152,7 +154,6 @@ def check_brands(url: ParsedURL) -> list[Finding]:
 
 
 def _found(code: str, weight: float, brand: Brand, url: ParsedURL) -> Finding:
-    real = sorted(brand.official) or sorted(brand.known)
     return Finding("brand", code, FOUND, weight, {
         "brand": brand.name, "domain": defang_host(url.registered_domain or url.host),
-        "official": defang_host(real[0]) if real else ""})
+        "official": defang_host(brand.main)})

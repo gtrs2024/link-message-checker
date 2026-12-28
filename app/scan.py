@@ -43,11 +43,14 @@ def _one_url(url: ParsedURL) -> tuple[float | None, list[Finding], DomainResult]
 
 def _result(kind: str, findings: list[Finding], *, url=None, domain: DomainResult | None = None, email=None,
             subject: dict, services: list[str]) -> dict:
+    hidden = any(f.code in ("shortener", "link_shortened") for f in findings)
     lookups_failed = bool(domain and domain.age_failed and domain.lists_failed)
     risk = decide(url, domain.value if domain else None, email, listed=bool(domain and domain.listed),
-                  age_and_lists_failed=lookups_failed, any_failed=any(f.status == FAILED for f in findings))
+                  age_and_lists_failed=lookups_failed, any_failed=any(f.status == FAILED for f in findings),
+                  hidden_destination=hidden)
+    advice = "hidden" if risk.label == "unknown" and hidden and not lookups_failed else risk.label
     rows = sorted((f.public() for f in findings), key=lambda f: ORDER.index(f["check"]))
-    return {"kind": kind, "score": risk.score, "label": risk.label, "partial": risk.partial,
+    return {"kind": kind, "score": risk.score, "label": risk.label, "advice": advice, "partial": risk.partial,
             "listed": bool(domain and domain.listed), "rows": rows, "subject": subject,
             "services": sorted(set(services)), "model": model_version(),
             "time": dt.datetime.now(dt.UTC).isoformat(timespec="seconds")}

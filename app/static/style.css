@@ -117,15 +117,21 @@ input[type="radio"], input[type="checkbox"] { width: 1.15rem; height: 1.15rem; v
 .keep { white-space: nowrap; }
 pre { background: var(--sheet); border: 1px solid var(--hair); padding: .8rem 1rem; overflow-x: auto; font: .92rem/1.5 "Plex Mono", ui-monospace, monospace; }
 code { font-family: "Plex Mono", ui-monospace, monospace; font-size: .92em; overflow-wrap: anywhere; }
-.bottom { border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1rem; padding-bottom: 2rem; color: var(--soft); font-size: .95rem; }
+.bottom { margin-top: 3rem; padding-bottom: 2rem; color: var(--soft); font-size: .95rem; }
 .bottom p { margin-bottom: .3rem; }
+.bottom p:first-child { border-top: 1px solid var(--rule); padding-top: 1rem; max-width: none; }
 
 @media (max-width: 40rem) {
-  .languages { margin-left: 0; }
+  h1 { margin-top: 1.25rem; font-size: 1.55rem; }
+  .top .wrap { gap: 0 1rem; }
+  .top nav { order: 3; width: 100%; }
   .actions, .missing div { grid-template-columns: 1fr; }
   .actions button { width: 100%; }
   .verdict { grid-template-columns: 1fr; }
-  .tabs [role="tab"] { padding: .5rem .6rem; }
+  .tabs[role="tablist"] { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: -1px; }
+  .tabs [role="tab"], .tabs [role="tab"][aria-selected="true"] { border: 1px solid var(--rule); margin: 0 -1px -1px 0; padding: .5rem .4rem; }
+  .tabs [role="tab"]:nth-child(even) { margin-right: 0; }
+  textarea { min-height: 8.5rem; height: 8.5rem; }
   .facts tr, .checks tr { display: block; border: 1px solid var(--hair); border-bottom: 0; }
   .facts tr:last-child, .checks tr:last-child { border-bottom: 1px solid var(--hair); }
   .checks thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

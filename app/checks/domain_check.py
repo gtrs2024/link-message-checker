@@ -34,7 +34,9 @@ def age_weight(days: int) -> float:
     return 0.0
 
 
-def check_age(url: ParsedURL, today: dt.date | None = None) -> Finding:
+def check_age(url: ParsedURL, today: dt.date | None = None, short: bool = False) -> Finding:
+    if short:                # the shortener's own age says nothing about where the link goes
+        return Finding("age", "age_shortener", SKIPPED)
     if url.is_ip:
         return Finding("age", "age_no_domain", SKIPPED)
     if on_shared_host(url):
@@ -42,7 +44,7 @@ def check_age(url: ParsedURL, today: dt.date | None = None) -> Finding:
     if not get_settings().rdap_enabled:
         return Finding("age", "age_off", FAILED)
     if url.suffix.rsplit(".", 1)[-1] in RESERVED:
-        return Finding("age", "age_failed", FAILED)
+        return Finding("age", "age_reserved", SKIPPED)
     try:
         created = rdap.domain_created(owner_domain(url))
     except rdap.LookupFailed as exc:
@@ -79,8 +81,9 @@ def check_domain(url: ParsedURL, lookups: bool = True) -> DomainResult:
     """`lookups=False` runs only the parts that need no outside answer (tuning)."""
     result = DomainResult(None)
     imitation = check_brands(url)
+    short = is_shortener(url)
     if lookups:
-        age_job, list_job = _pool.submit(check_age, url), _pool.submit(check_lists, url)
+        age_job, list_job = _pool.submit(check_age, url, None, short), _pool.submit(check_lists, url)
         age, (lists, asked) = age_job.result(), list_job.result()
         result.findings += [age] + lists
         result.age_failed = age.status == FAILED
@@ -88,17 +91,14 @@ def check_domain(url: ParsedURL, lookups: bool = True) -> DomainResult:
         result.lists_failed = bool(lists) and all(f.status == FAILED for f in lists)
         result.listed = any(f.status == FOUND for f in lists)
         result.services = asked + (["rdap"] if age.code not in
-                                   ("age_no_domain", "age_shared_host", "age_off", "age_no_service") else [])
+                                   ("age_no_domain", "age_shared_host", "age_off", "age_no_service", "age_reserved", "age_shortener") else [])
     if imitation:
         result.findings += imitation
     elif is_official(url):
         result.findings.append(Finding("brand", "brand_official", CLEAR, params={"brand": owner(url).name}))
     else:
         result.findings.append(Finding("brand", "brand_clear", CLEAR))
-    if is_shortener(url):
-        # The shortener's own age and name say nothing about where the link goes.
-        result.findings = [f for f in result.findings if f.check == "blocklist"] + [
-            Finding("age", "age_shortener", SKIPPED)]
-        result.age_failed = False
+    if short:                # nor does its name
+        result.findings = [f for f in result.findings if f.check != "brand"]
     result.value = round(combine(f.weight for f in result.findings if f.status == FOUND), 4)
     return result

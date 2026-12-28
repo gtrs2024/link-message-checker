@@ -17,7 +17,7 @@ from ..db import get_db
 from ..i18n import Translator
 from ..models import ApiKey, now
 from ..risk import decide
-from ..security import hash_key, hit, visitor_id
+from ..security import hash_key, hit
 from ..web import Problem, count, page
 from .pages import run
 
@@ -63,7 +63,6 @@ def api_key(request: Request, db: Session) -> ApiKey:
     kind, _, key = request.headers.get("authorization", "").partition(" ")
     row = db.scalar(select(ApiKey).where(ApiKey.key_hash == hash_key(key.strip()))) if kind.lower() == "bearer" and key else None
     if row is None:
-        hit(db, visitor_id(request), "bad-key", 0, 60)
         raise Problem("signed_out", 401)
     return row
 
@@ -83,7 +82,7 @@ def public(r: dict, lang: str) -> Result:
         return Result(error=r["error"], advice=t("error." + r["error"]))
     s = r["subject"]
     return Result(kind=r["kind"], url=s.get("url") or s.get("worst_url") or "", score=r["score"], label=r["label"],
-                  advice=t("advice." + r["label"]), partial=r["partial"], services=r["services"], model=r["model"],
+                  advice=t("advice." + r["advice"]), partial=r["partial"], services=r["services"], model=r["model"],
                   checks=[Row(check=x["check"], code=x["code"], status=x["status"], effect=x["effect"], text=t.finding(x)) for x in r["rows"]])
 
 
@@ -111,7 +110,7 @@ def docs(request: Request, db: Session = Depends(get_db)):
     url = parse("https://mybannk-login.example/verify")
     value, findings = check_address(url)
     risk = decide(value, None, None, any_failed=True)
-    result = public({"kind": "url", "score": risk.score, "label": risk.label, "partial": True, "services": [], "model": scan.model_version(),
+    result = public({"kind": "url", "score": risk.score, "label": risk.label, "advice": risk.label, "partial": True, "services": [], "model": scan.model_version(),
                      "rows": [f.public() for f in findings][:2], "subject": {"url": defang(url)}}, language(request))
     sample = json.dumps({"results": [result.model_dump()]}, indent=2, ensure_ascii=False)
     return page(request, "api.html", db, sample=sample)

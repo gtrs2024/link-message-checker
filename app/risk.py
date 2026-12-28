@@ -43,12 +43,14 @@ def label_for(score: int, w: dict | None = None) -> str:
 
 
 def decide(url: float | None = None, domain: float | None = None, email: float | None = None, *,
-           listed: bool = False, age_and_lists_failed: bool = False, any_failed: bool = False) -> Risk:
+           listed: bool = False, age_and_lists_failed: bool = False, any_failed: bool = False,
+           hidden_destination: bool = False) -> Risk:
     score = int(raw_score(url, domain, email) + 0.5)            # whole number first, then the label
     if listed:
         score = max(score, BLOCKLIST_MINIMUM)
     label = label_for(score)
     nothing_checked = url is None and domain is None and email is None
-    if label == NONE and (age_and_lists_failed or nothing_checked):
+    # A link shortener hides the real address, so a low score would mean nothing.
+    if label == NONE and (age_and_lists_failed or nothing_checked or hidden_destination):
         label = UNKNOWN
     return Risk(score, label, any_failed or age_and_lists_failed)

@@ -8,7 +8,7 @@
   <p class="score"><span class="sr">{{ t('result.score') }}:</span> <strong>{{ r.score }}</strong> <span>{{ t('result.of') }}</span></p>
   <div>
     <p class="label">{{ t('label.' + r.label) }}</p>
-    <p>{{ t('advice.' + r.label) }}</p>
+    <p>{{ t('advice.' + r.advice) }}</p>
   </div>
   <svg class="scale" viewBox="0 0 400 34" aria-hidden="true" focusable="false">
     <path class="ruler" d="M2 14H398M2 8V20M124.8 8V20M243.6 8V20M398 8V20"/>
@@ -58,7 +58,7 @@
   {% for x in results %}
   <tr>{% if x.error is defined %}<td colspan="2">{{ t('label.error') }}</td><td>{{ t('error.' + x.error) }}</td>{% else %}
     <th scope="row" class="address">{{ x.subject.url }}</th><td class="mark {{ x.label }}"><strong>{{ x.score }}</strong> {{ t('label.' + x.label) }}</td>
-    <td>{% for row in x.rows if row.status == 'found' %}{{ t.finding(row) }} {% else %}{{ t('advice.' + x.label) }}{% endfor %}{% if x.partial %} {{ t('result.partial') }}{% endif %}</td>{% endif %}</tr>
+    <td>{% for row in x.rows if row.status == 'found' %}{{ t.finding(row) }} {% else %}{{ t('advice.' + x.advice) }}{% endfor %}{% if x.partial %} {{ t('result.partial') }}{% endif %}</td>{% endif %}</tr>
   {% endfor %}
   </tbody>
 </table>

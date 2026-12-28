@@ -7,7 +7,9 @@ contains no link objects.
 from __future__ import annotations
 
 import csv
+import datetime as dt
 import io
+import logging
 from pathlib import Path
 
 from fpdf import FPDF
@@ -16,6 +18,8 @@ from fpdf.fonts import FontFace
 
 from .i18n import Translator
 
+logging.getLogger("fontTools").setLevel(logging.ERROR)       # it comments on every font it trims
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 FONTS = Path(__file__).parent / "static" / "fonts"
 INK, GREY, GREEN, LINE = (26, 26, 24), (90, 90, 84), (24, 78, 56), (150, 150, 142)
 COLOURS = {"high": (155, 28, 28), "suspicious": (138, 82, 0), "none": GREEN, "unknown": GREY, "error": GREY}
@@ -75,7 +79,8 @@ class Report(FPDF):
 
 
 def when(result: dict) -> str:
-    return result["time"][:16].replace("T", " ") + " UTC"
+    """Indian time, because most users are in India."""
+    return dt.datetime.fromisoformat(result["time"]).astimezone(IST).strftime("%Y-%m-%d %H:%M IST")
 
 
 def subject_rows(r: dict, t: Translator) -> list[list[str]]:
@@ -112,7 +117,7 @@ def _one(pdf: Report, r: dict, t: Translator, size: int = 30) -> None:
     pdf.set_left_margin(54)
     pdf.set_xy(54, top)
     pdf.words(t("label." + r["label"]), 15, bold=True, colour=colour)
-    pdf.words(t("advice." + r["label"]), 10)
+    pdf.words(t("advice." + r["advice"]), 10)
     if r["partial"]:
         pdf.words(t("result.partial"), 9, colour=COLOURS["suspicious"])
     pdf.set_left_margin(18)

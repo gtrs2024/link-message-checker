@@ -50,6 +50,11 @@ def is_popular(url: ParsedURL) -> bool:
     return bool(url.registered_domain) and not on_shared_host(url) and url.registered_domain in popular_domains()
 
 
+def distinct(words: list[str]) -> list[str]:
+    """Up to 3 words, leaving out any that are part of a longer one ("verif" in "verify")."""
+    return [w for w in words if not any(w != other and w in other for other in words)][:3]
+
+
 def rules(url: ParsedURL) -> list[Finding]:
     """Signs a person can check with their own eyes."""
     out: list[Finding] = []
@@ -80,14 +85,15 @@ def rules(url: ParsedURL) -> list[Finding]:
         add("long_host", 0.2, count=len(host))
     if name and sum(c.isdigit() for c in name) >= 4:
         add("many_digits", 0.15)
-    if len(name) >= 9 and randomness(name) > 0.62 and entropy(name) > 2.8:
+    longest = max(name.split("-"), key=len)            # "sbi-kyc-update" is words, not noise
+    if len(longest) >= 9 and randomness(longest) > 0.62 and entropy(longest) > 2.8:
         add("random_name", 0.25)
     host_words = [w for w in HOST_WORDS if w in host and len(w) > 4]
     if host_words and not is_popular(url):
-        add("words_in_host", 0.3, words=", ".join(sorted(set(host_words), key=len, reverse=True)[:3]))
+        add("words_in_host", 0.3, words=", ".join(distinct(host_words)))
     path_words = [w for w in PATH_WORDS if w in path]
     if path_words and not is_popular(url):
-        add("words_in_path", 0.1, words=", ".join(path_words[:3]))
+        add("words_in_path", 0.1, words=", ".join(distinct(path_words)))
     if len(re.findall(r"%[0-9a-f]{2}", (url.path + url.query).lower())) >= 8 and url.path.count("%") >= 5:
         add("heavy_encoding", 0.2)
     if len(url.original) > 200:
