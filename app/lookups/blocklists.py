@@ -17,15 +17,19 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+from sqlalchemy import select
 
 from ..checks.urltools import BadURL, ParsedURL, parse
 from ..config import get_settings
+from ..db import session
+from ..models import SavedList
 from . import cache
 from .http import call
 
 FOLDER = Path(__file__).resolve().parents[2] / "data" / "blocklist"
 MAX_AGE = dt.timedelta(days=14)          # an older list is "couldn't check", not "clear"
-REFRESH = dt.timedelta(hours=12)
+REFRESH = dt.timedelta(hours=24)
+RETRY = {"phishing_database": 1800, "phishtank": 6 * 3600}      # seconds between download attempts
 LISTS = {
     "phishing_database": {
         "links": "https://phish.co.za/latest/phishing-links-ACTIVE.txt",
@@ -56,6 +60,16 @@ def _hashes(urls) -> np.ndarray:
     return np.array(sorted(out), dtype=np.uint64)
 
 
+def _host_hashes(names) -> np.ndarray:
+    """The same for plain host names. Skips the full parser: 350,000 names would
+    keep a small free server busy for minutes."""
+    from ..checks.brands import official_domains
+    from ..checks.url_check import popular_domains, shorteners
+    skip = popular_domains() | shorteners() | official_domains()
+    names = (n.strip().lower().strip(".").removeprefix("www.") for n in names)
+    return np.array(sorted({short_hash(n) for n in names if "." in n and n not in skip}), dtype=np.uint64)
+
+
 def _too_broad(p: ParsedURL) -> bool:
     from ..checks.brands import is_official
     from ..checks.url_check import is_popular, is_shortener
@@ -64,7 +78,7 @@ def _too_broad(p: ParsedURL) -> bool:
 
 def build(name: str, links: list[str], domains: list[str]) -> dict:
     FOLDER.mkdir(parents=True, exist_ok=True)
-    data = {"links": _hashes(links), "domains": _hashes(domains)}
+    data = {"links": _hashes(links), "domains": _host_hashes(domains)}
     part = FOLDER / f"{name}.part.npz"
     np.savez_compressed(part, **data)
     part.replace(FOLDER / f"{name}.npz")
@@ -73,6 +87,31 @@ def build(name: str, links: list[str], domains: list[str]) -> dict:
     (FOLDER / f"{name}.json").write_text(json.dumps(info))
     _load.cache_clear()
     return info
+
+
+def _keep_copy(name: str) -> None:
+    updated = _load(name)["updated"].replace(tzinfo=None)
+    with session() as db:
+        db.merge(SavedList(name=name, updated=updated, data=(FOLDER / f"{name}.npz").read_bytes()))
+
+
+def _use_copy(name: str) -> None:
+    """After a restart, take the database copy if it is newer than the file."""
+    here = _load(name)
+    with session() as db:
+        updated = db.scalar(select(SavedList.updated).where(SavedList.name == name))
+        if updated is None or (here and here["updated"].replace(tzinfo=None) >= updated):
+            return
+        data = db.get(SavedList, name).data
+    FOLDER.mkdir(parents=True, exist_ok=True)
+    part = FOLDER / f"{name}.part.npz"
+    part.write_bytes(data)
+    with np.load(part) as z:
+        info = {"updated": updated.replace(tzinfo=dt.UTC).isoformat(timespec="seconds"),
+                "links": len(z["links"]), "domains": len(z["domains"])}
+    part.replace(FOLDER / f"{name}.npz")
+    (FOLDER / f"{name}.json").write_text(json.dumps(info))
+    _load.cache_clear()
 
 
 def _download(url: str) -> bytes:
@@ -99,6 +138,7 @@ def update(name: str) -> dict:
         cache.health(name, str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__)
         raise
     cache.health(name)
+    _keep_copy(name)
     return info
 
 
@@ -145,6 +185,11 @@ def enabled() -> list[str]:
 _refreshing = threading.Lock()
 
 
+def _old(name: str) -> bool:
+    data = _load(name)
+    return data is None or dt.datetime.now(dt.UTC) - data["updated"] > REFRESH
+
+
 def refresh_if_old() -> None:
     """Called when the app starts and now and then after scans. Runs in the background."""
     def work():
@@ -152,10 +197,12 @@ def refresh_if_old() -> None:
             return
         try:
             for name in enabled():
-                data = _load(name)
-                if data is None or dt.datetime.now(dt.UTC) - data["updated"] > REFRESH:
-                    if cache.get(f"listtry:{name}") is None:        # at most one try every 30 minutes
-                        cache.put(f"listtry:{name}", 1, 1800)
+                if not _old(name):
+                    continue
+                _use_copy(name)
+                if _old(name):
+                    if cache.get(f"listtry:{name}") is None:
+                        cache.put(f"listtry:{name}", 1, RETRY[name])
                         try:
                             update(name)
                         except Exception:

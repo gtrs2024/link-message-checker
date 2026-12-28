@@ -11,6 +11,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
 from .. import scan
+from ..checks.brands import brands
 from ..checks.urltools import BadURL
 from ..config import get_settings
 from ..db import get_db
@@ -203,7 +204,7 @@ def metrics() -> dict | None:
 
 @router.get("/about", response_class=HTMLResponse)
 def about(request: Request, db: Session = Depends(get_db)):
-    return page(request, "about.html", db, m=metrics(), version=scan.model_version())
+    return page(request, "about.html", db, m=metrics(), version=scan.model_version(), brand_count=len(brands()))
 
 
 @router.get("/privacy", response_class=HTMLResponse)

@@ -38,6 +38,10 @@ def _owners() -> dict[str, tuple[Brand, bool]]:
     return {d: (b, d in b.official) for b in brands() for d in b.official | b.known}
 
 
+def official_domains() -> frozenset[str]:
+    return frozenset(_owners())
+
+
 def owner(url: ParsedURL) -> Brand | None:
     """The brand that owns this domain (verified or believed), if any."""
     hit = _owners().get(url.registered_domain) or _owners().get(owner_domain(url))

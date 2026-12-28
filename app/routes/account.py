@@ -21,13 +21,14 @@ from ..web import Problem, check_form, need_user, page, translator
 
 router = APIRouter()
 MAX_KEYS = 5
+OPTIONS = {"scope": "openid email", "code_challenge_method": "S256"}
 GOOGLE = "https://accounts.google.com/.well-known/openid-configuration"
 
 
 def oauth() -> OAuth:
     s, client = get_settings(), OAuth()
     client.register("google", client_id=s.google_client_id, client_secret=s.google_client_secret,
-                    server_metadata_url=GOOGLE, client_kwargs={"scope": "openid email", "code_challenge_method": "S256"})
+                    server_metadata_url=GOOGLE, client_kwargs=dict(OPTIONS))
     return client
 
 

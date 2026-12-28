@@ -3,6 +3,9 @@
 Every outside call goes through `call()`, which refuses any host that is not on
 a fixed list. A submitted URL is never on that list and redirects are never
 followed, so a scan can't reach the site being checked.
+
+(One exception, which has nothing to do with scans: when a user signs in, the
+Authlib library talks to Google's sign-in servers itself.)
 """
 from __future__ import annotations
 

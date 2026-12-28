@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import DateTime, ForeignKey, Integer, LargeBinary, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
@@ -69,6 +69,15 @@ class LookupCache(Base):
     key: Mapped[str] = mapped_column(String(300), primary_key=True)
     value: Mapped[str] = mapped_column(Text)
     expires: Mapped[dt.datetime] = mapped_column(DateTime, index=True)
+
+
+class SavedList(Base):
+    """A copy of each downloaded blocklist (hashes only). Free hosts wipe their
+    disk whenever they sleep, and the list owners ask for few downloads."""
+    __tablename__ = "saved_lists"
+    name: Mapped[str] = mapped_column(String(30), primary_key=True)
+    updated: Mapped[dt.datetime] = mapped_column(DateTime)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
 
 
 class LookupHealth(Base):

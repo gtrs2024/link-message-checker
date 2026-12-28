@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     secret_key: str = DEV_SECRET              # signs cookies and reports
     database_url: str = f"sqlite:///{ROOT / 'local.db'}"
     public_url: str = "http://localhost:8000"
+    contact: str = ""                         # shown on the Privacy page, e.g. an email address
     trusted_proxies: int = 0                  # how many proxies sit in front (Render: 1)
 
     # Outside lookups. Each one is off, or uses no key, until you set it up.
@@ -39,8 +40,8 @@ class Settings(BaseSettings):
     gmail_enabled: bool = False
 
     # Limits
-    scans_per_minute: int = 20
-    scans_per_day: int = 300
+    scans_per_minute: int = 30                # per connection; a college or mobile network may share one
+    scans_per_day: int = 1000
     api_per_minute: int = 30
     api_per_day: int = 500
     max_url_length: int = 2048

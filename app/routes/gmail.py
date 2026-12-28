@@ -30,6 +30,7 @@ router = APIRouter()
 API = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
 SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
 MAX_PICKED = 5
+OPTIONS = {"scope": SCOPE, "code_challenge_method": "S256"}
 
 
 def ready() -> None:
@@ -40,7 +41,7 @@ def ready() -> None:
 def oauth() -> OAuth:
     s, client = get_settings(), OAuth()
     client.register("gmail", client_id=s.google_client_id, client_secret=s.google_client_secret,
-                    server_metadata_url=GOOGLE, client_kwargs={"scope": SCOPE, "code_challenge_method": "S256"})
+                    server_metadata_url=GOOGLE, client_kwargs=dict(OPTIONS))
     return client
 
 

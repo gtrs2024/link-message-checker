@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ t('privacy.title') }} - {{ t('site.name') }}{% endblock %}
+{% macro grid(title, heads, rows) %}
+<div class="scroll" tabindex="0" role="region" aria-label="{{ title }}"><table>
+<thead><tr>{% for h in heads %}<th scope="col">{{ t('privacy.' + h) }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in rows %}<tr><th scope="row">{{ r[0] }}</th>{% for c in r[1:] %}<td>{{ c.format(days=settings.report_keep_days, gsb=t('privacy.gsb_on' if settings.safe_browsing_key else 'privacy.gsb_off'), gmail=t('privacy.gmail_on' if settings.gmail_ready else 'privacy.gmail_off')) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% endmacro %}
+{% block main %}
+<h1>{{ t('privacy.title') }}</h1>
+<p>{{ t('privacy.intro') }}</p>
+<h2>{{ t('privacy.paste_title') }}</h2>
+<ul>{% for line in t.get('privacy.paste') %}<li>{{ line }}</li>{% endfor %}</ul>
+<h2>{{ t('privacy.contact_title') }}</h2>
+<p>{{ t('privacy.never_opened') }}</p>
+{{ grid(t('privacy.contact_title'), ['col_service', 'col_sent', 'col_when'], t.get('privacy.services')) }}
+<h2>{{ t('privacy.kept_title') }}</h2>
+{{ grid(t('privacy.kept_title'), ['col_what', 'col_long', 'col_why'], t.get('privacy.kept')) }}
+<p>{{ t('privacy.host') }}</p>
+<h2>{{ t('privacy.choices_title') }}</h2>
+<p>{{ t('privacy.choices') }}</p>
+<p>{% if settings.contact %}{{ t('privacy.contact', contact=settings.contact) }}{% else %}{{ t('privacy.contact_none') }}{% endif %}</p>
+{% endblock %}

@@ -109,7 +109,11 @@ input[type="radio"], input[type="checkbox"] { width: 1.15rem; height: 1.15rem; v
 .problem { border-left-color: var(--red); }
 .stack { display: grid; gap: .5rem; max-width: 28rem; margin-bottom: 1rem; }
 .stack button { justify-self: start; }
-.scroll { overflow-x: auto; }
+.scroll { overflow-x: auto; margin-bottom: 1rem; }
+.scroll table { margin: 0; min-width: 34rem; }
+.narrow-table { width: auto; }
+.matrix { width: auto; }
+.matrix caption { text-align: left; font-weight: 600; padding: .25rem 0; }
 .keep { white-space: nowrap; }
 pre { background: var(--sheet); border: 1px solid var(--hair); padding: .8rem 1rem; overflow-x: auto; font: .92rem/1.5 "Plex Mono", ui-monospace, monospace; }
 code { font-family: "Plex Mono", ui-monospace, monospace; font-size: .92em; overflow-wrap: anywhere; }

@@ -254,3 +254,146 @@ gmail:
   col_from: "From"
   col_subject: "Subject"
   from_none: "(unknown)"
+about:
+  title: "How it works"
+  intro: "The checker looks at the address, the domain and the wording, and adds them up. It reads links as text and never opens them."
+  checks_title: "The three checks"
+  checks:
+    - ["Web address", "A model trained on {links} links scores how the address is built. Plain rules then explain it: for example, a number instead of a name, or many levels before the real name."]
+    - ["Domain", "How new the domain is, whether it imitates one of {brands} brands on our list, and whether it is on a blocklist."]
+    - ["Message", "Urgency, threats, prizes, and requests for passwords, OTPs or payment. If you include the headers, also who really sent it. A model trained on {emails} English emails adds a second opinion."]
+  score_title: "The score"
+  score: "Each check raises the score; none can lower it. A blocklist match always gives at least 95. If important checks fail, we say \"Not enough information\" instead of guessing."
+  bands: ["No strong signs found", "Suspicious", "High risk"]
+  accuracy_title: "Measured accuracy"
+  accuracy_intro: "Measured on {date} with links and emails the models had never seen. \"Flagged\" means a score of 31 or more. These figures come from our evaluation script."
+  not_measured: "Not measured yet. Run the evaluation script to fill in this section."
+  lookups_note: "The link figures use the address and brand checks only. Domain age and blocklists also count in a real check, but we haven't measured how much they add."
+  col_test: "Test"
+  col_result: "Flagged"
+  col_total: "Tested"
+  col_rate: "Rate"
+  col_range: "Likely range"
+  range_note: "The likely range is a 95% confidence interval. A small test gives a wide range."
+  caught_title: "Phishing that should be flagged (higher is better)"
+  wrong_title: "Genuine items flagged by mistake (lower is better)"
+  t_links: "Phishing links"
+  t_recent: "Recent phishing links, reported in the last {days} days"
+  t_emails: "Phishing emails, English"
+  t_sms: "Scam text messages, Indian English"
+  t_sms_hi: "Scam text messages, Hindi"
+  g_links: "Genuine links"
+  g_login: "Genuine sign-in and account pages on {sites} sites, including Indian banks, colleges and shops"
+  g_emails: "Genuine emails, English"
+  g_sms: "Ordinary text messages, Indian English"
+  g_sms_hi: "Ordinary text messages, Hindi"
+  matrix_title: "Confusion matrices"
+  matrix_links: "Links"
+  matrix_emails: "Emails, English"
+  flagged: "Flagged"
+  not_flagged: "Not flagged"
+  really_phishing: "Really phishing"
+  really_genuine: "Really genuine"
+  precision: "Precision (flagged items that really were phishing): {value}."
+  precision_note: "In daily life most links are genuine, so a flagged link is less certain than this figure suggests."
+  limits_title: "What it gets wrong"
+  limits:
+    - "It misses about {missed} of recent phishing links when it has only the address to go on. A clean-looking address can still be phishing."
+    - "It can't see the page, a file's contents, or where a shortened link leads."
+    - "Hindi email accuracy hasn't been measured. We found no open set of genuine Hindi phishing emails. The Hindi text messages we tested look machine-translated, and the word rules caught {hindi} of {hindi_total}. Treat Hindi results as limited."
+    - "The email examples are old: ordinary mail from about 2000 to 2008, and phishing mostly from 2015 to 2022. When we left one company's mail out of training, {enron} of it was flagged by mistake, against {normal} normally. Email from a kind of sender the model hasn't seen may be flagged more often."
+    - "Short messages (under 30 words) use word rules only, because the email model raised too many false alarms on them."
+    - "Genuine links were sampled from public web pages, so a few may not really be genuine."
+  data_title: "Where the data came from"
+  col_source: "Source"
+  col_used: "Used for"
+  col_licence: "Licence"
+  sources:
+    - ["PhiUSIIL Phishing URL Dataset (UCI, 2024)", "Links: training and testing", "CC BY 4.0"]
+    - ["Phishing.Database", "Links: training and testing. Also a live blocklist", "MIT"]
+    - ["PhishTank", "Recent phishing links: testing only. Also a live blocklist", "Free to use, with credit"]
+    - ["Common Crawl", "Genuine links: training and testing", "Common Crawl terms of use"]
+    - ["Tranco", "List of widely visited domains", "Free to use; built from several lists with their own licences"]
+    - ["Curated phishing email datasets (Zenodo 8339691): Nazario, Enron, SpamAssassin", "Emails: training and testing", "CC BY 4.0 for the collection"]
+    - ["ScamShield test messages (Zenodo 20480151)", "Text messages: testing only", "CC BY 4.0"]
+  downloaded: "All downloaded on 28 December 2026. Links in these sets are handled as text and were never opened."
+  version: "Model version: {version}."
+privacy:
+  title: "Privacy"
+  intro: "You can check anything without an account. We don't keep the links, messages, pictures or files you check."
+  paste_title: "What happens to what you paste"
+  paste:
+    - "It is sent to our server over an encrypted connection, checked in memory and then discarded. It isn't written to our database or logs."
+    - "The report exists only on your screen. It disappears when you leave, refresh or press \"Clear and check another\"."
+    - "If you download the PDF, that copy is on your own device. We don't have it."
+    - "Message text is never sent to anyone else."
+  contact_title: "Which services we contact"
+  col_service: "Service"
+  col_sent: "What we send"
+  col_when: "When"
+  services:
+    - ["Domain registries (RDAP)", "The registered domain only, such as mybank.example. Never the full link.", "For most links"]
+    - ["Google Safe Browsing", "The first 4 bytes of scrambled codes made from the link. Google can't read the link from them.", "{gsb}"]
+    - ["Phishing.Database and PhishTank", "Nothing. We download their lists and search them on our own server.", "Never during a check"]
+    - ["Google sign-in", "Handled by Google. We receive your email address and an ID number.", "Only if you sign in"]
+    - ["Gmail", "A request for the messages you tick.", "{gmail}"]
+  gsb_on: "For most links"
+  gsb_off: "Switched off on this site"
+  gmail_on: "Only if you connect it"
+  gmail_off: "Switched off on this site"
+  never_opened: "We never contact the site in the link you check."
+  kept_title: "What is kept, and for how long"
+  col_what: "What"
+  col_long: "How long"
+  col_why: "Why"
+  kept:
+    - ["Registration dates of domains that were checked, not linked to any person", "Up to 30 days", "To avoid asking registries again"]
+    - ["Safe Browsing answers, not linked to any person", "Up to 24 hours", "Google's rules ask for this"]
+    - ["A count of checks for each connection, under a scrambled IP address that changes daily", "Up to 2 days", "To stop bots"]
+    - ["Daily totals, such as \"41 links checked\"", "No limit", "To see how much the site is used"]
+    - ["Wrong-result reports: the address without anything after \"?\", the score, your answer and the date", "{days} days", "Only if you send one"]
+    - ["Account: your email address and Google's ID number", "Until you delete the account", "Only if you sign in"]
+    - ["History: domain, score and date", "Until you turn it off or clear it", "Only if you turn it on"]
+    - ["API keys, stored in scrambled form", "Until you delete them", "Only if you create one"]
+    - ["Gmail access, encrypted", "Up to 1 hour", "Only if you connect it"]
+    - ["Cookies: your language, and your sign-in", "1 year, and 14 days", "To remember them. There are no tracking or advertising cookies."]
+  host: "The company that hosts this site may keep its own short connection logs, which can include IP addresses."
+  choices_title: "Your choices"
+  choices: "On the Account page you can download your data, clear your history or delete your account. Deletion is immediate."
+  contact: "Questions or complaints: {contact}"
+  contact_none: "No contact address has been set for this site yet."
+api:
+  title: "API"
+  intro: "Check links and messages from your own program. It is free, and you need a personal key."
+  get_key: "Create a key on the Account page"
+  auth_title: "Your key"
+  auth: "Send it with every request in this header. Keep it private: don't put it in a web page or a public repository."
+  urls_title: "Check links"
+  urls: "Up to 50 at a time. Each link counts once towards your daily limit."
+  message_title: "Check a message"
+  message: "Send the text, with or without email headers. We don't store it."
+  reply_title: "What you get back"
+  col_field: "Field"
+  col_meaning: "Meaning"
+  fields:
+    - ["score", "0 to 100, or null if the address couldn't be read"]
+    - ["label", "none, suspicious, high, unknown or error"]
+    - ["partial", "true if some checks didn't finish"]
+    - ["checks", "Every check, with its status, its effect and a sentence explaining it"]
+    - ["url", "The address in a form that can't be clicked"]
+    - ["services", "Outside services that were asked"]
+    - ["error", "Why an address couldn't be read, or null"]
+  lang: "Add \"lang\": \"hi\" to get the sentences in Hindi."
+  none_note: "\"none\" means no strong signs were found. It doesn't mean a link is genuine, so please don't show it that way."
+  limits_title: "Limits and errors"
+  limits: "{minute} requests a minute and {day} checks a day for each key."
+  col_code: "Code"
+  errors:
+    - ["401", "The key is missing or wrong"]
+    - ["403", "The request was refused"]
+    - ["413", "The request is too large"]
+    - ["422", "A field is missing or has the wrong type"]
+    - ["429", "You have reached a limit. Wait, then try again"]
+    - ["500", "Something failed on our side"]
+  example: "Example"
+  schema: "Machine-readable description (OpenAPI)"

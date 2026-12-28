@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ t('about.title') }} - {{ t('site.name') }}{% endblock %}
+{% macro row(name, s) %}<tr><th scope="row">{{ name }}</th><td class="number">{{ s.flagged|number }}</td><td class="number">{{ s.total|number }}</td><td class="number">{{ s.rate|percent }}</td><td class="number keep">{{ s.interval[0]|percent }} – {{ s.interval[1]|percent }}</td></tr>{% endmacro %}
+{% macro results(title, rows) %}
+<h3>{{ title }}</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="{{ title }}"><table>
+<thead><tr><th scope="col">{{ t('about.col_test') }}</th><th scope="col" class="number">{{ t('about.col_result') }}</th><th scope="col" class="number">{{ t('about.col_total') }}</th><th scope="col" class="number">{{ t('about.col_rate') }}</th><th scope="col" class="number">{{ t('about.col_range') }}</th></tr></thead>
+<tbody>{% for name, s in rows %}{{ row(name, s) }}{% endfor %}</tbody></table></div>
+{% endmacro %}
+{% macro matrix(title, x) %}
+<table class="matrix"><caption>{{ title }}</caption>
+<thead><tr><td></td><th scope="col" class="number">{{ t('about.flagged') }}</th><th scope="col" class="number">{{ t('about.not_flagged') }}</th></tr></thead>
+<tbody><tr><th scope="row">{{ t('about.really_phishing') }}</th><td class="number">{{ x.true_positive|number }}</td><td class="number">{{ x.false_negative|number }}</td></tr>
+<tr><th scope="row">{{ t('about.really_genuine') }}</th><td class="number">{{ x.false_positive|number }}</td><td class="number">{{ x.true_negative|number }}</td></tr></tbody></table>
+<p>{{ t('about.precision', value=x.precision|percent) }}</p>
+{% endmacro %}
+{% block main %}
+<h1>{{ t('about.title') }}</h1>
+<p>{{ t('about.intro') }}</p>
+
+<h2>{{ t('about.checks_title') }}</h2>
+<table class="checks"><tbody>
+{% for name, words in t.get('about.checks') %}<tr><th scope="row">{{ name }}</th><td>{{ words.format(links=m.train_links|number if m else '-', emails=m.train_emails|number if m else '-', brands=brand_count) }}</td></tr>{% endfor %}
+</tbody></table>
+
+<h2>{{ t('about.score_title') }}</h2>
+<p>{{ t('about.score') }}</p>
+<table class="narrow-table"><tbody>{% for range, name in [('0–30', 0), ('31–60', 1), ('61–100', 2)] %}<tr><td class="keep">{{ range }}</td><td>{{ t.get('about.bands')[name] }}</td></tr>{% endfor %}</tbody></table>
+
+<h2>{{ t('about.accuracy_title') }}</h2>
+{% if not m %}<p class="message">{{ t('about.not_measured') }}</p>{% else %}
+<p>{{ t('about.accuracy_intro', date=m.measured) }}</p>
+{% set hi, en = m.messages.get('hi'), m.messages.get('en_in') %}
+{{ results(t('about.caught_title'), [
+  (t('about.t_links'), m.links.test|caught),
+  (t('about.t_recent', days=m.recent_days), m.links.recent_phishing),
+  (t('about.t_emails'), m.emails.test|caught)]
+  + ([(t('about.t_sms'), en|caught)] if en else []) + ([(t('about.t_sms_hi'), hi|caught)] if hi else [])) }}
+{{ results(t('about.wrong_title'), [
+  (t('about.g_links'), m.links.test|false_alarms),
+  (t('about.g_login', sites=m.links.login_pages.sites), m.links.login_pages),
+  (t('about.g_emails'), m.emails.test|false_alarms)]
+  + ([(t('about.g_sms'), en|false_alarms)] if en else []) + ([(t('about.g_sms_hi'), hi|false_alarms)] if hi else [])) }}
+<p>{{ t('about.range_note') }} {{ t('about.lookups_note') }}</p>
+
+<h3>{{ t('about.matrix_title') }}</h3>
+{{ matrix(t('about.matrix_links'), m.links.test) }}
+{{ matrix(t('about.matrix_emails'), m.emails.test) }}
+<p>{{ t('about.precision_note') }}</p>
+
+<h2>{{ t('about.limits_title') }}</h2>
+<ul>{% for line in t.get('about.limits') %}<li>{{ line.format(missed=(1 - m.links.recent_phishing.rate)|percent0, hindi=hi.true_positive if hi else '-', hindi_total=hi.phishing if hi else '-',
+  enron=m.emails.unseen_source.enron.rate|percent, normal=m.emails.by_source.enron.rate|percent) }}</li>{% endfor %}</ul>
+{% endif %}
+
+<h2>{{ t('about.data_title') }}</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="{{ t('about.data_title') }}"><table>
+<thead><tr><th scope="col">{{ t('about.col_source') }}</th><th scope="col">{{ t('about.col_used') }}</th><th scope="col">{{ t('about.col_licence') }}</th></tr></thead>
+<tbody>{% for a, b, c in t.get('about.sources') %}<tr><th scope="row">{{ a }}</th><td>{{ b }}</td><td>{{ c }}</td></tr>{% endfor %}</tbody></table></div>
+<p>{{ t('about.downloaded') }} {{ t('about.version', version=version) }}</p>
+{% endblock %}

@@ -1,6 +1,8 @@
 """The public API. Needs a personal key, made on the Account page."""
 from __future__ import annotations
 
+import json
+
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
@@ -8,10 +10,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import scan
+from ..checks.url_check import check_address
+from ..checks.urltools import defang, parse
 from ..config import get_settings
 from ..db import get_db
 from ..i18n import Translator
 from ..models import ApiKey, now
+from ..risk import decide
 from ..security import hash_key, hit, visitor_id
 from ..web import Problem, count, page
 from .pages import run
@@ -101,4 +106,12 @@ def check_message(body: CheckMessage, request: Request, db: Session = Depends(ge
 
 @router.get("/api-docs", response_class=HTMLResponse, include_in_schema=False)
 def docs(request: Request, db: Session = Depends(get_db)):
-    return page(request, "api.html", db)
+    # A real answer, worked out here from the address alone, so the example can't go out of date.
+    from ..web import language
+    url = parse("https://mybannk-login.example/verify")
+    value, findings = check_address(url)
+    risk = decide(value, None, None, any_failed=True)
+    result = public({"kind": "url", "score": risk.score, "label": risk.label, "partial": True, "services": [], "model": scan.model_version(),
+                     "rows": [f.public() for f in findings][:2], "subject": {"url": defang(url)}}, language(request))
+    sample = json.dumps({"results": [result.model_dump()]}, indent=2, ensure_ascii=False)
+    return page(request, "api.html", db, sample=sample)

@@ -191,5 +191,7 @@ def hit(db: Session, who: str, name: str, limit: int, seconds: int, cost: int = 
 
 def allow_scan(db: Session, who: str, cost: int = 1) -> bool:
     s = get_settings()
-    return (hit(db, who, "scan-min", s.scans_per_minute, 60, min(cost, s.scans_per_minute))
+    # A list counts fully towards the day, but only a fifth towards the minute.
+    # Otherwise one list would lock out everyone sharing the same Wi-Fi.
+    return (hit(db, who, "scan-min", s.scans_per_minute, 60, max(1, cost // 5))
             and hit(db, who, "scan-day", s.scans_per_day, 86400, cost))

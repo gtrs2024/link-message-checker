@@ -17,6 +17,18 @@ from .models import User, now
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")      # autoescape is on for .html
 
 
+templates.env.filters |= {
+    "number": lambda n: f"{n:,}",
+    "percent": lambda x: f"{100 * x:.1f}%",
+    "percent0": lambda x: f"{100 * x:.0f}%",
+    # One row of the accuracy table, from a confusion matrix.
+    "caught": lambda m: {"flagged": m["true_positive"], "total": m["true_positive"] + m["false_negative"],
+                         "rate": m["recall"], "interval": m["recall_interval"]},
+    "false_alarms": lambda m: {"flagged": m["false_positive"], "total": m["false_positive"] + m["true_negative"],
+                               "rate": m["false_positive_rate"], "interval": m["false_positive_interval"]},
+}
+
+
 class Problem(Exception):
     """An error with words the user can act on."""
 
